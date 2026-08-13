@@ -1,0 +1,19 @@
+/**
+ * Design tokens — the single source of truth for color, spacing, and type.
+ * Nothing outside this file should hardcode a color, font, or spacing value.
+ * TODO: replace these placeholder values with the final LeagueFlow palette.
+ */
+:root {
+  --color-primary: #16a34a;
+  --color-secondary: #1e293b;
+  --color-accent: #f59e0b;
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+  --color-muted: #64748b;
+  --color-border: #e2e8f0;
+  --color-success: #22c55e;
+  --color-warning: #eab308;
+  --color-danger: #ef4444;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}

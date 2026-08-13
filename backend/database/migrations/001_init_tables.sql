@@ -1,5 +1,5 @@
--- Active: 1785656947766@@127.0.0.1@3306
-SYSTEM cls;
+-- LeagueFlow — initial schema
+-- Run against an empty `leagueflow` MariaDB database.
 
 CREATE TABLE IF NOT EXISTS `districts` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
@@ -84,9 +84,12 @@ CREATE TABLE IF NOT EXISTS `matches` (
     `team_2_goal` INT NOT NULL DEFAULT 0,
     `date` DATE NOT NULL,
     `time` TIME NOT NULL,
+    `status` ENUM('scheduled', 'ongoing', 'completed', 'postponed', 'cancelled') NOT NULL DEFAULT 'scheduled',
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (`tournament_id`) REFERENCES tournaments (id) ON DELETE CASCADE,
     FOREIGN KEY (`team_1_id`) REFERENCES teams (id) ON DELETE CASCADE,
-    FOREIGN KEY (`team_2_id`) REFERENCES teams (id) ON DELETE CASCADE,
+    FOREIGN KEY (`team_2_id`) REFERENCES teams (id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS `join_requests` (
@@ -119,16 +122,16 @@ CREATE TABLE IF NOT EXISTS `achievements` (
     FOREIGN KEY (`1st_team_id`) REFERENCES teams (id) ON DELETE SET NULL,
     FOREIGN KEY (`2nd_team_id`) REFERENCES teams (id) ON DELETE SET NULL,
     FOREIGN KEY (`golden_boot_winner_id`) REFERENCES users (id) ON DELETE SET NULL,
-    FOREIGN KEY (`golden_gloves_winner_id`) REFERENCES users (id) ON DELETE SET NULL,
+    FOREIGN KEY (`golden_gloves_winner_id`) REFERENCES users (id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS `notifications` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `user_id` INT NOT NULL,
-    `type` VARCHAR(100),  -- join_accepted, join_rejected, role_assigned, match_scheduled, etc.
+    `type` VARCHAR(100), -- join_accepted, join_rejected, role_assigned, match_scheduled, etc.
     `content` TEXT,
-    `is_read` BOOLEAN DEFAULT false,
-    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    `is_read` BOOLEAN NOT NULL DEFAULT false,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (`user_id`) REFERENCES users (id) ON DELETE CASCADE
 );
 
@@ -136,22 +139,4 @@ CREATE TABLE IF NOT EXISTS `quotes` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `text` TEXT NOT NULL,
     `author` VARCHAR(255)
-);
-
-CREATE TABLE IF NOT EXISTS `matches` (
-    `id` INT AUTO_INCREMENT PRIMARY KEY,
-    `tournament_id` INT NOT NULL,
-    `venue` VARCHAR(255) NOT NULL,
-    `team_1_id` INT NOT NULL,
-    `team_2_id` INT NOT NULL,
-    `team_1_goal` INT NOT NULL DEFAULT 0,
-    `team_2_goal` INT NOT NULL DEFAULT 0,
-    `date` DATE NOT NULL,
-    `time` TIME NOT NULL,
-    `status` ENUM('scheduled', 'ongoing', 'completed', 'postponed', 'cancelled') DEFAULT 'scheduled',
-    `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, was last updated
-    FOREIGN KEY (`tournament_id`) REFERENCES tournaments (id) ON DELETE CASCADE,
-    FOREIGN KEY (`team_1_id`) REFERENCES teams (id) ON DELETE CASCADE,
-    FOREIGN KEY (`team_2_id`) REFERENCES teams (id) ON DELETE CASCADE
 );
