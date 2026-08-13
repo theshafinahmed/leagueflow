@@ -114,13 +114,13 @@ CREATE TABLE IF NOT EXISTS `join_requests` (
 CREATE TABLE IF NOT EXISTS `achievements` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `tournament_id` INT NOT NULL,
-    `1st_team_id` INT,
-    `2nd_team_id` INT,
+    `first_place_team_id` INT,
+    `second_place_team_id` INT,
     `golden_boot_winner_id` INT,
     `golden_gloves_winner_id` INT,
     FOREIGN KEY (`tournament_id`) REFERENCES tournaments (id) ON DELETE CASCADE,
-    FOREIGN KEY (`1st_team_id`) REFERENCES teams (id) ON DELETE SET NULL,
-    FOREIGN KEY (`2nd_team_id`) REFERENCES teams (id) ON DELETE SET NULL,
+    FOREIGN KEY (`first_place_team_id`) REFERENCES teams (id) ON DELETE SET NULL,
+    FOREIGN KEY (`second_place_team_id`) REFERENCES teams (id) ON DELETE SET NULL,
     FOREIGN KEY (`golden_boot_winner_id`) REFERENCES users (id) ON DELETE SET NULL,
     FOREIGN KEY (`golden_gloves_winner_id`) REFERENCES users (id) ON DELETE SET NULL
 );
