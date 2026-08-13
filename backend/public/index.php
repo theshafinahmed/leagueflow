@@ -10,6 +10,18 @@ use App\Core\Response;
 
 Env::load();
 
+// Session-based login. A specific origin (not "*") is required for the
+// browser to accept a credentialed (cookie-carrying) cross-port request.
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path' => '/',
+    'domain' => '',
+    'secure' => false,
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
+session_start();
+
 // Allow the Vite dev server to call this API during development.
 $allowedOrigin = Env::get('FRONTEND_URL', 'http://localhost:5173');
 header("Access-Control-Allow-Origin: {$allowedOrigin}");

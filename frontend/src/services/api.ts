@@ -5,14 +5,23 @@
 
 const API_BASE_URL = "/api";
 
+/** Field-level messages, e.g. `{ email: "Enter a valid email address." }`. */
+export type FieldErrors = Record<string, string>;
+
 export class ApiError extends Error {
   constructor(
     message: string,
     public readonly status: number,
+    public readonly fields?: FieldErrors,
   ) {
     super(message);
     this.name = "ApiError";
   }
+}
+
+interface ErrorBody {
+  error?: string;
+  errors?: FieldErrors;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -26,8 +35,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
 
   if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as { error?: string } | null;
-    throw new ApiError(body?.error ?? response.statusText, response.status);
+    const body = (await response.json().catch(() => null)) as ErrorBody | null;
+    const firstFieldError = body?.errors ? Object.values(body.errors)[0] : undefined;
+    throw new ApiError(body?.error ?? firstFieldError ?? response.statusText, response.status, body?.errors);
   }
 
   return response.json() as Promise<T>;

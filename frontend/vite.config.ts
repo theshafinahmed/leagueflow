@@ -32,7 +32,7 @@ export default defineConfig({
     proxy: {
       // Forward API calls to the PHP backend during development.
       "/api": {
-        target: "http://localhost:8000",
+        target: "http://localhost:8010",
         changeOrigin: true,
       },
     },

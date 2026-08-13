@@ -4,16 +4,30 @@ let fieldId = 0;
 
 export interface InputFieldProps {
   label: string;
+  name?: string;
   placeholder?: string;
   type?: "text" | "email" | "password" | "number" | "search";
   helpText?: string;
   error?: string;
   disabled?: boolean;
+  required?: boolean;
+  minLength?: number;
   className?: string;
 }
 
 export function createInputField(props: InputFieldProps): HTMLDivElement {
-  const { label, placeholder, type = "text", helpText, error, disabled = false, className } = props;
+  const {
+    label,
+    name,
+    placeholder,
+    type = "text",
+    helpText,
+    error,
+    disabled = false,
+    required = false,
+    minLength,
+    className,
+  } = props;
   const id = `field-${++fieldId}`;
 
   const wrapper = document.createElement("div");
@@ -26,9 +40,12 @@ export function createInputField(props: InputFieldProps): HTMLDivElement {
 
   const input = document.createElement("input");
   input.id = id;
+  if (name) input.name = name;
   input.type = type;
   input.placeholder = placeholder ?? "";
   input.disabled = disabled;
+  input.required = required;
+  if (minLength) input.minLength = minLength;
   if (error) input.setAttribute("aria-invalid", "true");
   input.className = cx(
     "h-11 rounded-md border-2 border-ink bg-surface px-4 text-sm text-ink placeholder:text-muted",

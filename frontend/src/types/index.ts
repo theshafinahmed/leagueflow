@@ -2,3 +2,4 @@
 // (e.g. tournament.ts, team.ts, match.ts) and re-exported from this file.
 
 export * from "./district";
+export * from "./user";

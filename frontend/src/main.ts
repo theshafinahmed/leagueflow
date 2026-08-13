@@ -1,7 +1,38 @@
 import "@/styles/main.css";
+import { initRouter, navigate, type RouteDefinition } from "@/router/router";
+import { renderLandingPage } from "@/pages/landing";
+import { renderWelcomePage } from "@/pages/welcome";
+import { renderLoginPage } from "@/pages/auth/login";
+import { renderSignupPage } from "@/pages/auth/signup";
+import { renderNotFoundPage } from "@/pages/not-found";
+import { getSession } from "@/state/session";
 
-// Entry point — wires up the initial page. Feature pages/components are
-// added under src/pages and src/components as the app is built.
+async function renderHome(): Promise<HTMLElement> {
+  const user = await getSession();
+  return user ? renderWelcomePage(user) : renderLandingPage();
+}
+
+/** Logged-in users shouldn't see the login/signup forms — bounce them home. */
+async function guestOnly(render: () => HTMLElement | Promise<HTMLElement>): Promise<HTMLElement> {
+  const user = await getSession();
+
+  if (user) {
+    navigate("/");
+    return document.createElement("div");
+  }
+
+  return render();
+}
+
+const routes: RouteDefinition[] = [
+  { path: "/", render: renderHome },
+  { path: "/login", render: () => guestOnly(renderLoginPage) },
+  { path: "/signup", render: () => guestOnly(renderSignupPage) },
+  { path: "/404", render: renderNotFoundPage },
+];
+
 document.addEventListener("DOMContentLoaded", () => {
-  console.log("LeagueFlow frontend ready.");
+  const app = document.querySelector<HTMLDivElement>("#app");
+  if (!app) return;
+  initRouter(routes, app);
 });

@@ -76,3 +76,40 @@ export function createButton(props: ButtonProps): HTMLButtonElement {
 
   return button;
 }
+
+export interface LinkButtonProps {
+  label: string;
+  href: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  icon?: IconName;
+  iconPosition?: "left" | "right";
+  className?: string;
+}
+
+/**
+ * Same look as `createButton`, but a real `<a>` — for navigation, not
+ * actions. Keeps links as links so keyboard/screen-reader users and
+ * "open in new tab" behave correctly. Add `data-link` handling is built in
+ * so the app router intercepts it automatically.
+ */
+export function createLinkButton(props: LinkButtonProps): HTMLAnchorElement {
+  const { label, href, variant, size, icon, iconPosition = "left", className } = props;
+
+  const link = document.createElement("a");
+  link.href = href;
+  link.dataset.link = "";
+  link.className = buttonClasses({ variant, size, className });
+
+  const text = document.createElement("span");
+  text.textContent = label;
+
+  if (icon) {
+    const iconEl = createIcon({ name: icon, size: size === "lg" ? 22 : 18 });
+    link.append(...(iconPosition === "left" ? [iconEl, text] : [text, iconEl]));
+  } else {
+    link.append(text);
+  }
+
+  return link;
+}

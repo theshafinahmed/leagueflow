@@ -9,14 +9,16 @@ export interface SelectOption {
 
 export interface SelectFieldProps {
   label: string;
+  name?: string;
   options: SelectOption[];
   placeholder?: string;
   disabled?: boolean;
+  required?: boolean;
   className?: string;
 }
 
 export function createSelectField(props: SelectFieldProps): HTMLDivElement {
-  const { label, options, placeholder, disabled = false, className } = props;
+  const { label, name, options, placeholder, disabled = false, required = false, className } = props;
   const id = `select-${++selectId}`;
 
   const wrapper = document.createElement("div");
@@ -29,7 +31,9 @@ export function createSelectField(props: SelectFieldProps): HTMLDivElement {
 
   const select = document.createElement("select");
   select.id = id;
+  if (name) select.name = name;
   select.disabled = disabled;
+  select.required = required;
   select.className = cx(
     "h-11 rounded-md border-2 border-ink bg-surface px-4 text-sm text-ink",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-background",
