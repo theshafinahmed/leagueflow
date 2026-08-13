@@ -1,0 +1,82 @@
+import { createIcon } from "@/components/icons/icon";
+import { fadeIn } from "@/utils/animations";
+
+export interface ModalProps {
+  title: string;
+  description?: string;
+  content?: HTMLElement;
+  triggerLabel: string;
+}
+
+export function createModal({ title, description, content, triggerLabel }: ModalProps): HTMLDivElement {
+  const root = document.createElement("div");
+
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.textContent = triggerLabel;
+  trigger.className =
+    "inline-flex h-11 items-center justify-center rounded-md border-2 border-ink bg-primary px-6 text-sm font-bold uppercase tracking-wide text-primary-foreground shadow-brutal transition-all duration-150 ease-out hover:-translate-y-0.5 hover:shadow-brutal-lg active:translate-y-0.5 active:shadow-none";
+
+  const overlay = document.createElement("div");
+  overlay.className = "fixed inset-0 z-50 hidden items-center justify-center bg-ink/50 p-4";
+
+  const dialog = document.createElement("div");
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+  dialog.setAttribute("aria-labelledby", "modal-title");
+  dialog.className = "w-full max-w-md rounded-xl border-2 border-ink bg-surface p-6 shadow-brutal-lg";
+
+  const header = document.createElement("div");
+  header.className = "mb-4 flex items-start justify-between gap-4";
+
+  const titleEl = document.createElement("h3");
+  titleEl.id = "modal-title";
+  titleEl.className = "text-lg font-extrabold uppercase tracking-wide text-ink";
+  titleEl.textContent = title;
+
+  const closeButton = document.createElement("button");
+  closeButton.type = "button";
+  closeButton.setAttribute("aria-label", "Close dialog");
+  closeButton.className =
+    "rounded-md border-2 border-ink p-1 text-ink transition-colors duration-150 ease-out hover:bg-ink hover:text-background";
+  closeButton.append(createIcon({ name: "close", size: 16 }));
+
+  header.append(titleEl, closeButton);
+  dialog.append(header);
+
+  if (description) {
+    const descEl = document.createElement("p");
+    descEl.className = "mb-4 text-sm text-muted";
+    descEl.textContent = description;
+    dialog.append(descEl);
+  }
+
+  if (content) dialog.append(content);
+
+  overlay.append(dialog);
+  root.append(trigger, overlay);
+
+  function open(): void {
+    overlay.classList.remove("hidden");
+    overlay.classList.add("flex");
+    fadeIn(dialog);
+    closeButton.focus();
+  }
+
+  function close(): void {
+    overlay.classList.add("hidden");
+    overlay.classList.remove("flex");
+    trigger.focus();
+  }
+
+  trigger.addEventListener("click", open);
+  closeButton.addEventListener("click", close);
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) close();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !overlay.classList.contains("hidden")) close();
+  });
+
+  return root;
+}

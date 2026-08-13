@@ -1,19 +1,37 @@
 /**
- * Design tokens — the single source of truth for color, spacing, and type.
- * Nothing outside this file should hardcode a color, font, or spacing value.
- * TODO: replace these placeholder values with the final LeagueFlow palette.
+ * Design tokens — the single source of truth for color and type.
+ * Nothing outside this file should hardcode a color or font value.
+ *
+ * Spacing, radius, and font-size intentionally reuse Tailwind's own default
+ * scale instead of inventing a parallel one — that scale IS the token system
+ * for those properties. See /design for the documented usage rules.
+ *
+ * Palette: neo-brutalist, minimal, light-only. Warm paper background, near-
+ * black ink for text/borders (the system's signature hard border + hard
+ * shadow look), pitch green as the primary action color, goal-post amber as
+ * the secondary accent, and a single red reserved strictly for danger.
  */
 :root {
-  --color-primary: #16a34a;
-  --color-secondary: #1e293b;
-  --color-accent: #f59e0b;
-  --color-background: #f8fafc;
+  --color-background: #f3efe6;
   --color-surface: #ffffff;
-  --color-muted: #64748b;
-  --color-border: #e2e8f0;
-  --color-success: #22c55e;
-  --color-warning: #eab308;
-  --color-danger: #ef4444;
+  --color-ink: #15150f;
+  --color-muted: #726f63;
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-primary: #2e9c4c;
+  --color-primary-foreground: #15150f;
+
+  --color-accent: #f6b400;
+  --color-accent-foreground: #15150f;
+
+  --color-danger: #d33b2c;
+  --color-danger-foreground: #f8f5ec;
+
+  /* Space Grotesk — a geometric grotesk with real bold/black weights that
+     reads clean in uppercase headings and stays legible at body size, which
+     is what makes it suit a neo-brutalist system. Loaded via Google Fonts
+     link tags in index.html / design.html; system-ui is the fallback stack
+     while it loads or if the request fails. */
+  --font-sans:
+    "Space Grotesk", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial,
+    sans-serif;
 }
