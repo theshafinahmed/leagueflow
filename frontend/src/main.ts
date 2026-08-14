@@ -1,7 +1,7 @@
 import "@/styles/main.css";
 import { initRouter, navigate, type RouteDefinition } from "@/router/router";
 import { renderLandingPage } from "@/pages/landing";
-import { renderWelcomePage } from "@/pages/welcome";
+import { renderDashboardPage } from "@/pages/dashboard";
 import { renderLoginPage } from "@/pages/auth/login";
 import { renderSignupPage } from "@/pages/auth/signup";
 import { renderNotFoundPage } from "@/pages/not-found";
@@ -9,7 +9,7 @@ import { getSession } from "@/state/session";
 
 async function renderHome(): Promise<HTMLElement> {
   const user = await getSession();
-  return user ? renderWelcomePage(user) : renderLandingPage();
+  return user ? renderDashboardPage(user) : renderLandingPage();
 }
 
 /** Logged-in users shouldn't see the login/signup forms — bounce them home. */

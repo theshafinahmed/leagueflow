@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\DistrictController;
+use App\Controllers\QuoteController;
 use App\Core\Router;
 
 /**
@@ -12,6 +13,7 @@ use App\Core\Router;
 $router = new Router();
 
 $router->get('/api/districts', [DistrictController::class, 'index']);
+$router->get('/api/quotes/random', [QuoteController::class, 'random']);
 
 $router->post('/api/auth/register', [AuthController::class, 'register']);
 $router->post('/api/auth/login', [AuthController::class, 'login']);
