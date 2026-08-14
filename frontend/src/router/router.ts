@@ -4,8 +4,12 @@
  * doesn't reload the page. Internal links opt in with `data-link` — a plain
  * `<a>` without it (e.g. to /design.html, a separate page) does a normal
  * full navigation.
+ *
+ * Paths support `:param` segments (e.g. "/tournaments/:id"), mirroring the
+ * backend's Router for the same mental model on both sides.
  */
-export type RouteRender = () => HTMLElement | Promise<HTMLElement>;
+export type RouteParams = Record<string, string>;
+export type RouteRender = (params: RouteParams) => HTMLElement | Promise<HTMLElement>;
 
 export interface RouteDefinition {
   path: string;
@@ -16,18 +20,43 @@ let routes: RouteDefinition[] = [];
 let rootEl: HTMLElement | null = null;
 let renderToken = 0;
 
-function findRoute(path: string): RouteDefinition | undefined {
-  return routes.find((route) => route.path === path);
+function matchPath(pattern: string, path: string): RouteParams | null {
+  const patternParts = pattern.split("/").filter(Boolean);
+  const pathParts = path.split("/").filter(Boolean);
+
+  if (patternParts.length !== pathParts.length) return null;
+
+  const params: RouteParams = {};
+
+  for (const [i, part] of patternParts.entries()) {
+    const actual = pathParts[i] ?? "";
+
+    if (part.startsWith(":")) {
+      params[part.slice(1)] = actual;
+    } else if (part !== actual) {
+      return null;
+    }
+  }
+
+  return params;
+}
+
+function findRoute(path: string): { route: RouteDefinition; params: RouteParams } | undefined {
+  for (const route of routes) {
+    const params = matchPath(route.path, path);
+    if (params) return { route, params };
+  }
+  return undefined;
 }
 
 async function renderRoute(path: string): Promise<void> {
   if (!rootEl) return;
 
-  const route = findRoute(path) ?? findRoute("/404");
-  if (!route) return;
+  const matched = findRoute(path) ?? findRoute("/404");
+  if (!matched) return;
 
   const token = ++renderToken;
-  const view = await route.render();
+  const view = await matched.route.render(matched.params);
 
   if (token !== renderToken) return; // a newer navigation started meanwhile
 

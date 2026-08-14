@@ -1,11 +1,15 @@
 import "@/styles/main.css";
-import { initRouter, navigate, type RouteDefinition } from "@/router/router";
+import { initRouter, navigate, type RouteDefinition, type RouteParams } from "@/router/router";
 import { renderLandingPage } from "@/pages/landing";
 import { renderDashboardPage } from "@/pages/dashboard";
 import { renderLoginPage } from "@/pages/auth/login";
 import { renderSignupPage } from "@/pages/auth/signup";
+import { renderBrowseTournamentsPage } from "@/pages/tournaments/browse";
+import { renderCreateTournamentPage } from "@/pages/tournaments/create";
+import { renderTournamentDetailPage } from "@/pages/tournaments/detail";
 import { renderNotFoundPage } from "@/pages/not-found";
 import { getSession } from "@/state/session";
+import type { User } from "@/types/user";
 
 async function renderHome(): Promise<HTMLElement> {
   const user = await getSession();
@@ -24,10 +28,27 @@ async function guestOnly(render: () => HTMLElement | Promise<HTMLElement>): Prom
   return render();
 }
 
+/** Logged-out visitors get sent to log in instead of seeing app pages. */
+function authOnly(render: (user: User, params: RouteParams) => HTMLElement | Promise<HTMLElement>) {
+  return async (params: RouteParams): Promise<HTMLElement> => {
+    const user = await getSession();
+
+    if (!user) {
+      navigate("/login");
+      return document.createElement("div");
+    }
+
+    return render(user, params);
+  };
+}
+
 const routes: RouteDefinition[] = [
   { path: "/", render: renderHome },
   { path: "/login", render: () => guestOnly(renderLoginPage) },
   { path: "/signup", render: () => guestOnly(renderSignupPage) },
+  { path: "/tournaments", render: authOnly((user) => renderBrowseTournamentsPage(user)) },
+  { path: "/tournaments/new", render: authOnly((user) => renderCreateTournamentPage(user)) },
+  { path: "/tournaments/:id", render: authOnly((user, params) => renderTournamentDetailPage(user, params.id ?? "")) },
   { path: "/404", render: renderNotFoundPage },
 ];
 

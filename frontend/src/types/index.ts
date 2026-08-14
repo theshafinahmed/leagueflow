@@ -4,3 +4,4 @@
 export * from "./district";
 export * from "./user";
 export * from "./quote";
+export * from "./tournament";

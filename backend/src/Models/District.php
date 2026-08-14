@@ -18,4 +18,14 @@ final class District
             $statement->fetchAll(),
         );
     }
+
+    /** @return array{id: int, name: string}|null */
+    public static function findById(int $id): ?array
+    {
+        $statement = Database::connection()->prepare('SELECT id, name FROM districts WHERE id = :id LIMIT 1');
+        $statement->execute(['id' => $id]);
+        $row = $statement->fetch();
+
+        return $row !== false ? ['id' => (int) $row['id'], 'name' => $row['name']] : null;
+    }
 }

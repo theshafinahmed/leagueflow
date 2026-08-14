@@ -1,11 +1,21 @@
 import { createCard } from "@/components/ui/card";
-import { createButton } from "@/components/ui/button";
+import { createButton, createLinkButton } from "@/components/ui/button";
 import { createEmptyState } from "@/components/ui/empty-state";
 import { createIcon } from "@/components/icons/icon";
 import { createAppHeader } from "@/components/layout/app-header";
 import { fetchRandomQuote } from "@/services/quotes";
 import type { User } from "@/types/user";
 import type { Quote } from "@/types/quote";
+
+function createQuickActions(): HTMLDivElement {
+  const row = document.createElement("div");
+  row.className = "flex flex-wrap items-center gap-4";
+  row.append(
+    createLinkButton({ label: "Browse tournaments", href: "/tournaments", variant: "neutral", icon: "search" }),
+    createLinkButton({ label: "Create tournament", href: "/tournaments/new", icon: "plus" }),
+  );
+  return row;
+}
 
 function createQuoteCard(initialQuote: Quote | null): HTMLDivElement {
   const card = createCard();
@@ -87,7 +97,7 @@ export async function renderDashboardPage(user: User): Promise<HTMLElement> {
   greeting.className = "text-2xl font-extrabold uppercase tracking-tight text-ink sm:text-3xl";
   greeting.textContent = `Welcome back, ${user.firstName}`;
 
-  main.append(greeting, createQuoteCard(quote), createEmptyMatchesGrid());
+  main.append(greeting, createQuickActions(), createQuoteCard(quote), createEmptyMatchesGrid());
   page.append(createAppHeader(user), main);
   return page;
 }
