@@ -7,3 +7,4 @@ export * from "./quote";
 export * from "./join-request";
 export * from "./tournament";
 export * from "./member";
+export * from "./team";

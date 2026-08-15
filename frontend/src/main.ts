@@ -7,6 +7,7 @@ import { renderSignupPage } from "@/pages/auth/signup";
 import { renderBrowseTournamentsPage } from "@/pages/tournaments/browse";
 import { renderCreateTournamentPage } from "@/pages/tournaments/create";
 import { renderTournamentDetailPage } from "@/pages/tournaments/detail";
+import { renderTeamDetailPage } from "@/pages/teams/detail";
 import { renderNotFoundPage } from "@/pages/not-found";
 import { getSession } from "@/state/session";
 import type { User } from "@/types/user";
@@ -49,6 +50,7 @@ const routes: RouteDefinition[] = [
   { path: "/tournaments", render: authOnly((user) => renderBrowseTournamentsPage(user)) },
   { path: "/tournaments/new", render: authOnly((user) => renderCreateTournamentPage(user)) },
   { path: "/tournaments/:id", render: authOnly((user, params) => renderTournamentDetailPage(user, params.id ?? "")) },
+  { path: "/teams/:id", render: authOnly((user, params) => renderTeamDetailPage(user, params.id ?? "")) },
   { path: "/404", render: renderNotFoundPage },
 ];
 

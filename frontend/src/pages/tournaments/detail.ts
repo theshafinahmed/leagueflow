@@ -8,12 +8,14 @@ import { createIcon } from "@/components/icons/icon";
 import { fetchTournament } from "@/services/tournaments";
 import { fetchMembers, leaveTournament } from "@/services/members";
 import { fetchPendingJoinRequests } from "@/services/join-requests";
+import { fetchTeams } from "@/services/teams";
 import { ApiError } from "@/services/api";
 import { formatDate } from "@/utils/format";
 import { STATUS_LABEL, STATUS_TONE } from "./status";
 import { createMembersSection } from "./members-section";
 import { createJoinRequestsSection } from "./join-requests-section";
 import { createJoinPanel } from "./join-panel";
+import { createTeamsSection } from "./teams-section";
 import type { User } from "@/types/user";
 import type { Tournament } from "@/types/tournament";
 
@@ -100,16 +102,8 @@ function createOverviewCard(tournament: Tournament, onChange: () => void): HTMLD
   return card;
 }
 
-function createComingSoonGrid(): HTMLDivElement {
-  const grid = document.createElement("div");
-  grid.className = "grid grid-cols-1 gap-4 sm:grid-cols-2";
-
-  grid.append(
-    createEmptyState({ icon: "users", title: "Teams", description: "Team management is coming soon." }),
-    createEmptyState({ icon: "calendar", title: "Fixtures", description: "Match scheduling is coming soon." }),
-  );
-
-  return grid;
+function createFixturesPlaceholder(): HTMLDivElement {
+  return createEmptyState({ icon: "calendar", title: "Fixtures", description: "Match scheduling is coming soon." });
 }
 
 export async function renderTournamentDetailPage(user: User, idParam: string): Promise<HTMLElement> {
@@ -137,6 +131,7 @@ export async function renderTournamentDetailPage(user: User, idParam: string): P
     try {
       const tournament = await fetchTournament(id);
       const members = await fetchMembers(id);
+      const teams = await fetchTeams(id);
       const isOrganizer = tournament.viewerRole === "Organizer";
       const pendingRequests = isOrganizer ? await fetchPendingJoinRequests(id) : [];
 
@@ -150,7 +145,8 @@ export async function renderTournamentDetailPage(user: User, idParam: string): P
       if (joinRequestsSection) contentHost.append(joinRequestsSection);
 
       contentHost.append(createMembersSection(members, isOrganizer, user.id, () => void refresh()));
-      contentHost.append(createComingSoonGrid());
+      contentHost.append(createTeamsSection(id, teams, members, isOrganizer, () => void refresh()));
+      contentHost.append(createFixturesPlaceholder());
     } catch (error) {
       const message =
         error instanceof ApiError && error.status === 404

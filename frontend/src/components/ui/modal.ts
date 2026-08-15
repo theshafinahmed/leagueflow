@@ -1,21 +1,30 @@
 import { createIcon } from "@/components/icons/icon";
 import { fadeIn } from "@/utils/animations";
+import { buttonClasses, type ButtonVariant, type ButtonSize } from "./button";
 
 export interface ModalProps {
   title: string;
   description?: string;
   content?: HTMLElement;
   triggerLabel: string;
+  triggerVariant?: ButtonVariant;
+  triggerSize?: ButtonSize;
 }
 
-export function createModal({ title, description, content, triggerLabel }: ModalProps): HTMLDivElement {
+export function createModal({
+  title,
+  description,
+  content,
+  triggerLabel,
+  triggerVariant = "primary",
+  triggerSize = "md",
+}: ModalProps): HTMLDivElement {
   const root = document.createElement("div");
 
   const trigger = document.createElement("button");
   trigger.type = "button";
   trigger.textContent = triggerLabel;
-  trigger.className =
-    "inline-flex h-11 items-center justify-center rounded-md border-2 border-ink bg-primary px-6 text-sm font-bold uppercase tracking-wide text-primary-foreground shadow-brutal transition-all duration-150 ease-out hover:-translate-y-0.5 hover:shadow-brutal-lg active:translate-y-0.5 active:shadow-none";
+  trigger.className = buttonClasses({ variant: triggerVariant, size: triggerSize });
 
   const overlay = document.createElement("div");
   overlay.className = "fixed inset-0 z-50 hidden items-center justify-center bg-ink/50 p-4";

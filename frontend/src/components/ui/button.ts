@@ -8,7 +8,7 @@ export type ButtonSize = "sm" | "md" | "lg";
 const PRESSABLE =
   "transition-all duration-150 ease-out hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none";
 
-const buttonClasses = createVariants({
+export const buttonClasses = createVariants({
   base: cx(
     "inline-flex items-center justify-center rounded-md border-2 border-ink font-bold uppercase tracking-wide",
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-background",
