@@ -70,6 +70,9 @@ final class TournamentService
 
         $public = Tournament::toPublic($tournament);
         $public['viewerRole'] = Member::roleNameForUser($viewerId, $id);
+        $public['viewerJoinRequest'] = $public['viewerRole'] === null
+            ? (new JoinRequestService())->viewerLatest($id, $viewerId)
+            : null;
 
         return $public;
     }

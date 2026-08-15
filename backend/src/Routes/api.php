@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\DistrictController;
+use App\Controllers\JoinRequestController;
+use App\Controllers\MemberController;
 use App\Controllers\QuoteController;
 use App\Controllers\TournamentController;
 use App\Core\Router;
@@ -24,5 +26,16 @@ $router->get('/api/auth/me', [AuthController::class, 'me']);
 $router->get('/api/tournaments', [TournamentController::class, 'index']);
 $router->post('/api/tournaments', [TournamentController::class, 'store']);
 $router->get('/api/tournaments/:id', [TournamentController::class, 'show']);
+
+$router->get('/api/tournaments/:id/members', [MemberController::class, 'index']);
+$router->post('/api/tournaments/:id/leave', [MemberController::class, 'leave']);
+$router->patch('/api/members/:id', [MemberController::class, 'update']);
+$router->delete('/api/members/:id', [MemberController::class, 'destroy']);
+
+$router->get('/api/tournaments/:id/join-requests', [JoinRequestController::class, 'index']);
+$router->post('/api/tournaments/:id/join-requests', [JoinRequestController::class, 'store']);
+$router->post('/api/join-requests/:id/cancel', [JoinRequestController::class, 'cancel']);
+$router->post('/api/join-requests/:id/accept', [JoinRequestController::class, 'accept']);
+$router->post('/api/join-requests/:id/reject', [JoinRequestController::class, 'reject']);
 
 return $router;

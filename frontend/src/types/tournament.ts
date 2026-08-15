@@ -1,3 +1,5 @@
+import type { JoinRequest } from "./join-request";
+
 export type TournamentStatus = "upcoming" | "ongoing";
 
 export interface Tournament {
@@ -11,4 +13,6 @@ export interface Tournament {
   memberCount: number;
   /** Only present on the single-tournament endpoint; null if viewer isn't a member. */
   viewerRole?: string | null;
+  /** Only present on the single-tournament endpoint, and only when viewerRole is null. */
+  viewerJoinRequest?: JoinRequest | null;
 }

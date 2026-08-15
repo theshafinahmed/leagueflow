@@ -21,4 +21,26 @@ final class Response
     {
         self::json(['error' => $message], $status);
     }
+
+    /**
+     * Maps the small set of exceptions services throw to the right HTTP
+     * response, so controllers can collapse their try/catch down to one
+     * `catch (\Throwable $e) { Response::exception($e); }`.
+     */
+    public static function exception(\Throwable $e): never
+    {
+        if ($e instanceof ValidationException) {
+            self::json(['errors' => $e->errors()], 422);
+        }
+
+        if ($e instanceof NotFoundException) {
+            self::error($e->getMessage(), 404);
+        }
+
+        if ($e instanceof ForbiddenException) {
+            self::error($e->getMessage(), 403);
+        }
+
+        self::error('Something went wrong.', 500);
+    }
 }

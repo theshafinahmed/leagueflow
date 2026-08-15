@@ -1,12 +1,19 @@
 import { createAppHeader } from "@/components/layout/app-header";
 import { createCard } from "@/components/ui/card";
 import { createBadge } from "@/components/ui/badge";
+import { createButton } from "@/components/ui/button";
 import { createEmptyState } from "@/components/ui/empty-state";
+import { createAlert } from "@/components/ui/alert";
 import { createIcon } from "@/components/icons/icon";
 import { fetchTournament } from "@/services/tournaments";
+import { fetchMembers, leaveTournament } from "@/services/members";
+import { fetchPendingJoinRequests } from "@/services/join-requests";
 import { ApiError } from "@/services/api";
 import { formatDate } from "@/utils/format";
 import { STATUS_LABEL, STATUS_TONE } from "./status";
+import { createMembersSection } from "./members-section";
+import { createJoinRequestsSection } from "./join-requests-section";
+import { createJoinPanel } from "./join-panel";
 import type { User } from "@/types/user";
 import type { Tournament } from "@/types/tournament";
 
@@ -20,7 +27,7 @@ function createBackLink(): HTMLAnchorElement {
   return link;
 }
 
-function createOverviewCard(tournament: Tournament): HTMLDivElement {
+function createOverviewCard(tournament: Tournament, onChange: () => void): HTMLDivElement {
   const card = createCard();
   card.className += " flex flex-col gap-4";
 
@@ -55,11 +62,38 @@ function createOverviewCard(tournament: Tournament): HTMLDivElement {
   card.append(header, meta);
 
   if (tournament.viewerRole) {
-    card.append(createBadge({ label: `You are the ${tournament.viewerRole}`, tone: "primary", className: "self-start" }));
+    const footer = document.createElement("div");
+    footer.className = "flex flex-wrap items-center justify-between gap-3";
+
+    const errorHost = document.createElement("div");
+
+    const leaveButton = createButton({
+      label: "Leave tournament",
+      variant: "ghost",
+      size: "sm",
+      onClick: () => {
+        if (!window.confirm("Leave this tournament?")) return;
+        void (async () => {
+          errorHost.replaceChildren();
+          leaveButton.disabled = true;
+          try {
+            await leaveTournament(tournament.id);
+            onChange();
+          } catch (error) {
+            const message = error instanceof ApiError ? error.message : "Couldn't leave this tournament.";
+            errorHost.append(createAlert({ tone: "danger", title: "Couldn't leave", description: message }));
+            leaveButton.disabled = false;
+          }
+        })();
+      },
+    });
+
+    footer.append(createBadge({ label: `You are the ${tournament.viewerRole}`, tone: "primary" }), leaveButton);
+    card.append(footer, errorHost);
   } else {
     const guestNote = document.createElement("p");
     guestNote.className = "text-xs text-muted";
-    guestNote.textContent = "You're viewing as a guest. Joining tournaments is coming soon.";
+    guestNote.textContent = "You're not a member of this tournament yet.";
     card.append(guestNote);
   }
 
@@ -86,24 +120,47 @@ export async function renderTournamentDetailPage(user: User, idParam: string): P
   main.className = "mx-auto flex max-w-4xl flex-col gap-6 px-4 py-8 sm:px-6";
   main.append(createBackLink());
 
+  const contentHost = document.createElement("div");
+  contentHost.className = "flex flex-col gap-6";
+  main.append(contentHost);
+
   const id = Number(idParam);
 
-  if (!Number.isInteger(id)) {
-    main.append(createEmptyState({ icon: "trophy", title: "Tournament not found" }));
-    page.append(createAppHeader(user), main);
-    return page;
+  async function refresh(): Promise<void> {
+    contentHost.replaceChildren();
+
+    if (!Number.isInteger(id)) {
+      contentHost.append(createEmptyState({ icon: "trophy", title: "Tournament not found" }));
+      return;
+    }
+
+    try {
+      const tournament = await fetchTournament(id);
+      const members = await fetchMembers(id);
+      const isOrganizer = tournament.viewerRole === "Organizer";
+      const pendingRequests = isOrganizer ? await fetchPendingJoinRequests(id) : [];
+
+      contentHost.append(createOverviewCard(tournament, () => void refresh()));
+
+      if (!tournament.viewerRole) {
+        contentHost.append(createJoinPanel(id, tournament.viewerJoinRequest ?? null, () => void refresh()));
+      }
+
+      const joinRequestsSection = createJoinRequestsSection(pendingRequests, () => void refresh());
+      if (joinRequestsSection) contentHost.append(joinRequestsSection);
+
+      contentHost.append(createMembersSection(members, isOrganizer, user.id, () => void refresh()));
+      contentHost.append(createComingSoonGrid());
+    } catch (error) {
+      const message =
+        error instanceof ApiError && error.status === 404
+          ? "This tournament doesn't exist, or may have been removed."
+          : "Couldn't load this tournament. Check that the server is running.";
+      contentHost.append(createEmptyState({ icon: "trophy", title: "Tournament not found", description: message }));
+    }
   }
 
-  try {
-    const tournament = await fetchTournament(id);
-    main.append(createOverviewCard(tournament), createComingSoonGrid());
-  } catch (error) {
-    const message =
-      error instanceof ApiError && error.status === 404
-        ? "This tournament doesn't exist, or may have been removed."
-        : "Couldn't load this tournament. Check that the server is running.";
-    main.append(createEmptyState({ icon: "trophy", title: "Tournament not found", description: message }));
-  }
+  await refresh();
 
   page.append(createAppHeader(user), main);
   return page;
