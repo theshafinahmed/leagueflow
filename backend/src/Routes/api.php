@@ -8,6 +8,7 @@ use App\Controllers\DistrictController;
 use App\Controllers\FixtureController;
 use App\Controllers\JoinRequestController;
 use App\Controllers\MemberController;
+use App\Controllers\NotificationController;
 use App\Controllers\PlayerController;
 use App\Controllers\QuoteController;
 use App\Controllers\TeamController;
@@ -60,5 +61,9 @@ $router->delete('/api/fixtures/:id', [FixtureController::class, 'destroy']);
 
 $router->get('/api/tournaments/:id/awards', [AwardController::class, 'show']);
 $router->patch('/api/tournaments/:id/awards', [AwardController::class, 'update']);
+
+$router->get('/api/notifications', [NotificationController::class, 'index']);
+$router->post('/api/notifications/read-all', [NotificationController::class, 'markAllRead']);
+$router->post('/api/notifications/:id/read', [NotificationController::class, 'markRead']);
 
 return $router;

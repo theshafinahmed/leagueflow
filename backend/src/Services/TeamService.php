@@ -8,6 +8,7 @@ use App\Core\ForbiddenException;
 use App\Core\NotFoundException;
 use App\Core\ValidationException;
 use App\Models\Member;
+use App\Models\Notification;
 use App\Models\Player;
 use App\Models\Team;
 use App\Models\Tournament;
@@ -164,6 +165,13 @@ final class TeamService
 
         Player::create($teamId, $userId, $jerseyNo);
 
+        $tournament = Tournament::findById($tournamentId);
+        Notification::create(
+            $userId,
+            'team_added',
+            sprintf('You were added to %s in "%s".', $team['name'], $tournament['name'] ?? 'a tournament'),
+        );
+
         return $this->find($teamId) ?? [];
     }
 
@@ -184,6 +192,13 @@ final class TeamService
         $this->assertOrganizerOrTeamCoach($team, $actingUserId);
 
         Player::delete($playerId);
+
+        $tournament = Tournament::findById((int) $team['tournament_id']);
+        Notification::create(
+            (int) $player['player_id'],
+            'team_removed',
+            sprintf('You were removed from %s in "%s".', $team['name'], $tournament['name'] ?? 'a tournament'),
+        );
     }
 
     /** @return array<int, array<string, mixed>> */

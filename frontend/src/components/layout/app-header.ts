@@ -1,5 +1,6 @@
 import { createButton } from "@/components/ui/button";
 import { createAvatar } from "@/components/ui/avatar";
+import { createNotificationBell } from "./notification-bell";
 import { logout } from "@/services/auth";
 import { setSession } from "@/state/session";
 import { navigate } from "@/router/router";
@@ -67,7 +68,12 @@ export function createAppHeader(user: User): HTMLElement {
     },
   });
 
-  account.append(createAvatar({ name: `${user.firstName} ${user.lastName}`, size: "sm" }), name, logoutButton);
+  account.append(
+    createNotificationBell(),
+    createAvatar({ name: `${user.firstName} ${user.lastName}`, size: "sm" }),
+    name,
+    logoutButton,
+  );
   inner.append(brand, nav, account);
   header.append(inner);
   return header;

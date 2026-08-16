@@ -8,7 +8,10 @@ export interface ModalProps {
   content?: HTMLElement;
   /** Alternative to `content` for dialogs that need to close themselves (e.g. a Cancel button). */
   renderContent?: (close: () => void) => HTMLElement;
-  triggerLabel: string;
+  /** Default trigger is a text button. Set this for e.g. an icon-only trigger. */
+  triggerLabel?: string;
+  /** Alternative to `triggerLabel` for a fully custom trigger element (e.g. an icon button with a badge). */
+  renderTrigger?: (open: () => void) => HTMLElement;
   triggerVariant?: ButtonVariant;
   triggerSize?: ButtonSize;
 }
@@ -19,15 +22,11 @@ export function createModal({
   content,
   renderContent,
   triggerLabel,
+  renderTrigger,
   triggerVariant = "primary",
   triggerSize = "md",
 }: ModalProps): HTMLDivElement {
   const root = document.createElement("div");
-
-  const trigger = document.createElement("button");
-  trigger.type = "button";
-  trigger.textContent = triggerLabel;
-  trigger.className = buttonClasses({ variant: triggerVariant, size: triggerSize });
 
   const overlay = document.createElement("div");
   overlay.className = "fixed inset-0 z-50 hidden items-center justify-center bg-ink/50 p-4";
@@ -63,12 +62,6 @@ export function createModal({
     dialog.append(descEl);
   }
 
-  if (content) dialog.append(content);
-  if (renderContent) dialog.append(renderContent(close));
-
-  overlay.append(dialog);
-  root.append(trigger, overlay);
-
   function open(): void {
     overlay.classList.remove("hidden");
     overlay.classList.add("flex");
@@ -82,7 +75,23 @@ export function createModal({
     trigger.focus();
   }
 
-  trigger.addEventListener("click", open);
+  if (content) dialog.append(content);
+  if (renderContent) dialog.append(renderContent(close));
+
+  const trigger = renderTrigger
+    ? renderTrigger(open)
+    : (() => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = triggerLabel ?? "";
+        button.className = buttonClasses({ variant: triggerVariant, size: triggerSize });
+        button.addEventListener("click", open);
+        return button;
+      })();
+
+  overlay.append(dialog);
+  root.append(trigger, overlay);
+
   closeButton.addEventListener("click", close);
   overlay.addEventListener("click", (event) => {
     if (event.target === overlay) close();

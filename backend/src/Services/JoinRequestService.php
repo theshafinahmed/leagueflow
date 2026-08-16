@@ -9,6 +9,7 @@ use App\Core\NotFoundException;
 use App\Core\ValidationException;
 use App\Models\JoinRequest;
 use App\Models\Member;
+use App\Models\Notification;
 use App\Models\Role;
 use App\Models\Tournament;
 use App\Utils\Validator;
@@ -93,6 +94,17 @@ final class JoinRequestService
         }
 
         JoinRequest::updateStatus($requestId, 'accepted');
+
+        $tournament = Tournament::findById((int) $request['tournament_id']);
+        Notification::create(
+            (int) $request['user_id'],
+            'join_accepted',
+            sprintf(
+                'Your request to join "%s" as %s was accepted.',
+                $tournament['name'] ?? 'a tournament',
+                $request['role_name'],
+            ),
+        );
     }
 
     public function reject(int $requestId, int $organizerId): void
@@ -110,6 +122,13 @@ final class JoinRequestService
         }
 
         JoinRequest::updateStatus($requestId, 'rejected');
+
+        $tournament = Tournament::findById((int) $request['tournament_id']);
+        Notification::create(
+            (int) $request['user_id'],
+            'join_rejected',
+            sprintf('Your request to join "%s" was declined.', $tournament['name'] ?? 'a tournament'),
+        );
     }
 
     /** @return array<int, array<string, mixed>> */

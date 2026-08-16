@@ -9,6 +9,8 @@ use App\Core\NotFoundException;
 use App\Core\ValidationException;
 use App\Models\Fixture;
 use App\Models\Member;
+use App\Models\Notification;
+use App\Models\Player;
 use App\Models\Team;
 use App\Models\Tournament;
 use App\Utils\Validator;
@@ -41,6 +43,21 @@ final class FixtureService
             'date' => $date,
             'time' => $time,
         ]);
+
+        $team1 = Team::findById($team1Id);
+        $team2 = Team::findById($team2Id);
+        Notification::createForMany(
+            [...$this->teamRecipients($team1Id), ...$this->teamRecipients($team2Id)],
+            'match_scheduled',
+            sprintf(
+                'New match scheduled: %s vs %s on %s at %s (%s).',
+                $team1['name'] ?? 'TBD',
+                $team2['name'] ?? 'TBD',
+                $date,
+                $time,
+                $venue,
+            ),
+        );
 
         return self::toPublic(Fixture::findById($fixtureId) ?? []);
     }
@@ -119,7 +136,28 @@ final class FixtureService
             $this->applyResult((int) $fixture['team_1_id'], (int) $fixture['team_2_id'], $goal1, $goal2, 1);
         }
 
-        return self::toPublic(Fixture::findById($fixtureId) ?? []);
+        $updated = Fixture::findById($fixtureId) ?? [];
+
+        // Only announce on the transition into "completed" — re-saving an
+        // already-completed match (e.g. fixing a typo) shouldn't re-notify.
+        if ($status === 'completed' && $fixture['status'] !== 'completed') {
+            Notification::createForMany(
+                [
+                    ...$this->teamRecipients((int) $fixture['team_1_id']),
+                    ...$this->teamRecipients((int) $fixture['team_2_id']),
+                ],
+                'match_result',
+                sprintf(
+                    'Result published: %s %d - %d %s.',
+                    $updated['team_1_name'] ?? 'Team 1',
+                    $goal1,
+                    $goal2,
+                    $updated['team_2_name'] ?? 'Team 2',
+                ),
+            );
+        }
+
+        return self::toPublic($updated);
     }
 
     public function delete(int $fixtureId, int $actingUserId): void
@@ -188,6 +226,23 @@ final class FixtureService
                 throw new ValidationException(['team1Id' => 'Both teams must belong to this tournament.']);
             }
         }
+    }
+
+    /** A team's coach plus every rostered player — who should hear about its matches. */
+    private function teamRecipients(int $teamId): array
+    {
+        $team = Team::findById($teamId);
+        $recipients = [];
+
+        if ($team !== null && $team['coach_id'] !== null) {
+            $recipients[] = (int) $team['coach_id'];
+        }
+
+        foreach (Player::listForTeam($teamId) as $player) {
+            $recipients[] = (int) $player['player_id'];
+        }
+
+        return $recipients;
     }
 
     private function applyResult(int $team1Id, int $team2Id, int $goal1, int $goal2, int $sign): void

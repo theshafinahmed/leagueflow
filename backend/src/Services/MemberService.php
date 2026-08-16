@@ -8,7 +8,9 @@ use App\Core\ForbiddenException;
 use App\Core\NotFoundException;
 use App\Core\ValidationException;
 use App\Models\Member;
+use App\Models\Notification;
 use App\Models\Role;
+use App\Models\Tournament;
 
 final class MemberService
 {
@@ -59,6 +61,15 @@ final class MemberService
         }
 
         Member::updateRole($memberId, $newRoleId);
+
+        if ($newRoleId !== $currentRoleId) {
+            $tournament = Tournament::findById($tournamentId);
+            Notification::create(
+                (int) $member['user_id'],
+                'role_assigned',
+                sprintf('Your role in "%s" was changed to %s.', $tournament['name'] ?? 'a tournament', $newRole),
+            );
+        }
     }
 
     public function remove(int $memberId, int $actingUserId): void
