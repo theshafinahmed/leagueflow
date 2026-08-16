@@ -9,6 +9,7 @@ import { fetchMembers, leaveTournament } from "@/services/members";
 import { fetchPendingJoinRequests } from "@/services/join-requests";
 import { fetchTeams } from "@/services/teams";
 import { fetchFixtures } from "@/services/fixtures";
+import { fetchStandings } from "@/services/standings";
 import { ApiError } from "@/services/api";
 import { formatDate } from "@/utils/format";
 import { STATUS_LABEL, STATUS_TONE } from "./status";
@@ -17,6 +18,7 @@ import { createJoinRequestsSection } from "./join-requests-section";
 import { createJoinPanel } from "./join-panel";
 import { createTeamsSection } from "./teams-section";
 import { createFixturesSection } from "./fixtures-section";
+import { createStandingsSection } from "./standings-section";
 import type { User } from "@/types/user";
 import type { Tournament } from "@/types/tournament";
 
@@ -118,6 +120,7 @@ export async function renderTournamentDetailPage(user: User, idParam: string): P
       const members = await fetchMembers(id);
       const teams = await fetchTeams(id);
       const fixtures = await fetchFixtures(id);
+      const standings = await fetchStandings(id);
       const isOrganizer = tournament.viewerRole === "Organizer";
       const pendingRequests = isOrganizer ? await fetchPendingJoinRequests(id) : [];
 
@@ -133,6 +136,7 @@ export async function renderTournamentDetailPage(user: User, idParam: string): P
       contentHost.append(createMembersSection(members, isOrganizer, user.id, () => void refresh()));
       contentHost.append(createTeamsSection(id, teams, members, isOrganizer, () => void refresh()));
       contentHost.append(createFixturesSection(id, fixtures, teams, isOrganizer, () => void refresh()));
+      contentHost.append(createStandingsSection(standings));
     } catch (error) {
       const message =
         error instanceof ApiError && error.status === 404

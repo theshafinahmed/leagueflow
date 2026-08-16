@@ -44,6 +44,7 @@ $router->post('/api/join-requests/:id/reject', [JoinRequestController::class, 'r
 $router->get('/api/tournaments/:id/teams', [TeamController::class, 'index']);
 $router->post('/api/tournaments/:id/teams', [TeamController::class, 'store']);
 $router->get('/api/tournaments/:id/available-players', [TeamController::class, 'availablePlayers']);
+$router->get('/api/tournaments/:id/standings', [TeamController::class, 'standings']);
 $router->get('/api/teams/:id', [TeamController::class, 'show']);
 $router->patch('/api/teams/:id', [TeamController::class, 'update']);
 $router->delete('/api/teams/:id', [TeamController::class, 'destroy']);

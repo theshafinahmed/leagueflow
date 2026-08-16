@@ -86,4 +86,12 @@ final class TeamController
 
         Response::json(['players' => $this->service->listAvailablePlayers($tournamentId)]);
     }
+
+    public function standings(Request $request): void
+    {
+        RequireAuth::userId();
+        $tournamentId = (int) $request->param('id');
+
+        Response::json(['standings' => $this->service->standings($tournamentId)]);
+    }
 }

@@ -77,6 +77,45 @@ final class Team
         ]);
     }
 
+    /**
+     * Ranked standings for a tournament. Goals for/against aren't stored on
+     * the team (only win/lose/draw/score are, kept live by
+     * FixtureService::applyResult), so they're aggregated here from
+     * completed matches instead. Sort order: points, then goal difference,
+     * then goals scored, then name — standard football tie-break order.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function standingsForTournament(int $tournamentId): array
+    {
+        $statement = Database::connection()->prepare(
+            "SELECT t.id, t.name, t.win, t.lose, t.draw, t.score,
+                    COALESCE(SUM(CASE
+                        WHEN m.status = 'completed' AND m.team_1_id = t.id THEN m.team_1_goal
+                        WHEN m.status = 'completed' AND m.team_2_id = t.id THEN m.team_2_goal
+                        ELSE 0
+                    END), 0) AS goals_for,
+                    COALESCE(SUM(CASE
+                        WHEN m.status = 'completed' AND m.team_1_id = t.id THEN m.team_2_goal
+                        WHEN m.status = 'completed' AND m.team_2_id = t.id THEN m.team_1_goal
+                        ELSE 0
+                    END), 0) AS goals_against,
+                    COALESCE(SUM(CASE
+                        WHEN m.status = 'completed' AND m.team_1_id = t.id THEN m.team_1_goal - m.team_2_goal
+                        WHEN m.status = 'completed' AND m.team_2_id = t.id THEN m.team_2_goal - m.team_1_goal
+                        ELSE 0
+                    END), 0) AS goal_difference
+             FROM teams t
+             LEFT JOIN matches m ON (m.team_1_id = t.id OR m.team_2_id = t.id) AND m.tournament_id = t.tournament_id
+             WHERE t.tournament_id = :tournament_id
+             GROUP BY t.id, t.name, t.win, t.lose, t.draw, t.score
+             ORDER BY t.score DESC, goal_difference DESC, goals_for DESC, t.name ASC"
+        );
+        $statement->execute(['tournament_id' => $tournamentId]);
+
+        return $statement->fetchAll();
+    }
+
     private static function baseSelect(): string
     {
         return "SELECT t.id, t.tournament_id, t.name, t.coach_id, t.win, t.lose, t.draw, t.score,

@@ -186,6 +186,37 @@ final class TeamService
         Player::delete($playerId);
     }
 
+    /** @return array<int, array<string, mixed>> */
+    public function standings(int $tournamentId): array
+    {
+        $rows = Team::standingsForTournament($tournamentId);
+        $position = 0;
+
+        return array_map(static function (array $row) use (&$position): array {
+            $goalsFor = (int) $row['goals_for'];
+            $goalsAgainst = (int) $row['goals_against'];
+            $wins = (int) $row['win'];
+            $losses = (int) $row['lose'];
+            $draws = (int) $row['draw'];
+
+            $position++;
+
+            return [
+                'teamId' => (int) $row['id'],
+                'name' => $row['name'],
+                'position' => $position,
+                'played' => $wins + $losses + $draws,
+                'wins' => $wins,
+                'draws' => $draws,
+                'losses' => $losses,
+                'goalsFor' => $goalsFor,
+                'goalsAgainst' => $goalsAgainst,
+                'goalDifference' => $goalsFor - $goalsAgainst,
+                'points' => (float) $row['score'],
+            ];
+        }, $rows);
+    }
+
     /** Tournament members with the Player role who aren't already rostered anywhere. */
     public function listAvailablePlayers(int $tournamentId): array
     {

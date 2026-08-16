@@ -9,3 +9,4 @@ export * from "./tournament";
 export * from "./member";
 export * from "./team";
 export * from "./fixture";
+export * from "./standing";

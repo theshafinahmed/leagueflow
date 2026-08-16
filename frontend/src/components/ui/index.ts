@@ -12,3 +12,4 @@ export * from "./confirm-modal";
 export * from "./stat-card";
 export * from "./empty-state";
 export * from "./spinner";
+export * from "./table";
