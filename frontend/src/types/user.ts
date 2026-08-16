@@ -6,5 +6,6 @@ export interface User {
   age: number;
   districtId: number;
   admin: boolean;
+  banned: boolean;
   email: string;
 }

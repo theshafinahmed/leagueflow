@@ -18,6 +18,14 @@ final class Team
         return (int) Database::connection()->lastInsertId();
     }
 
+    public static function count(): int
+    {
+        $statement = Database::connection()->query('SELECT COUNT(*) AS count FROM teams');
+        $row = $statement->fetch();
+
+        return (int) $row['count'];
+    }
+
     public static function findById(int $id): ?array
     {
         $statement = Database::connection()->prepare(self::baseSelect() . ' WHERE t.id = :id LIMIT 1');

@@ -35,7 +35,8 @@ final class Tournament
      */
     public static function all(?string $search, ?int $districtId): array
     {
-        $conditions = [];
+        // Banned tournaments never show up in the public browse/search list.
+        $conditions = ['t.banned = 0'];
         $params = [];
 
         if ($search !== null && $search !== '') {
@@ -54,6 +55,40 @@ final class Tournament
         $statement->execute($params);
 
         return array_map([self::class, 'toPublic'], $statement->fetchAll());
+    }
+
+    /** Every tournament, banned or not — for the admin listing only. */
+    public static function listAllForAdmin(): array
+    {
+        $statement = Database::connection()->query(
+            'SELECT t.id, t.name, t.district_id, t.start_date, t.banned, d.name AS district_name,
+                    (SELECT COUNT(*) FROM members m WHERE m.tournament_id = t.id) AS member_count
+             FROM tournaments t
+             JOIN districts d ON d.id = t.district_id
+             ORDER BY t.created_at DESC'
+        );
+
+        return $statement->fetchAll();
+    }
+
+    public static function updateBanned(int $id, bool $banned): void
+    {
+        $statement = Database::connection()->prepare('UPDATE tournaments SET banned = :banned WHERE id = :id');
+        $statement->execute(['banned' => $banned, 'id' => $id]);
+    }
+
+    public static function delete(int $id): void
+    {
+        $statement = Database::connection()->prepare('DELETE FROM tournaments WHERE id = :id');
+        $statement->execute(['id' => $id]);
+    }
+
+    public static function count(): int
+    {
+        $statement = Database::connection()->query('SELECT COUNT(*) AS count FROM tournaments');
+        $row = $statement->fetch();
+
+        return (int) $row['count'];
     }
 
     private static function baseSelect(): string

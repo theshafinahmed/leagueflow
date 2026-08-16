@@ -12,6 +12,22 @@ use App\Config\Database;
  */
 final class Fixture
 {
+    public static function count(): int
+    {
+        $statement = Database::connection()->query('SELECT COUNT(*) AS count FROM matches');
+        $row = $statement->fetch();
+
+        return (int) $row['count'];
+    }
+
+    public static function countCompleted(): int
+    {
+        $statement = Database::connection()->query("SELECT COUNT(*) AS count FROM matches WHERE status = 'completed'");
+        $row = $statement->fetch();
+
+        return (int) $row['count'];
+    }
+
     /** @param array{tournament_id: int, venue: string, team_1_id: int, team_2_id: int, date: string, time: string} $data */
     public static function create(array $data): int
     {

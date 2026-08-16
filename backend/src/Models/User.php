@@ -83,6 +83,39 @@ final class User
         $statement->execute(['password' => $passwordHash, 'id' => $id]);
     }
 
+    /** @return array<int, array<string, mixed>> */
+    public static function listAll(): array
+    {
+        $statement = Database::connection()->query(
+            'SELECT u.*, d.name AS district_name
+             FROM users u
+             JOIN districts d ON d.id = u.district_id
+             ORDER BY u.created_at DESC'
+        );
+
+        return $statement->fetchAll();
+    }
+
+    public static function updateBanned(int $id, bool $banned): void
+    {
+        $statement = Database::connection()->prepare('UPDATE users SET banned = :banned WHERE id = :id');
+        $statement->execute(['banned' => $banned, 'id' => $id]);
+    }
+
+    public static function delete(int $id): void
+    {
+        $statement = Database::connection()->prepare('DELETE FROM users WHERE id = :id');
+        $statement->execute(['id' => $id]);
+    }
+
+    public static function count(): int
+    {
+        $statement = Database::connection()->query('SELECT COUNT(*) AS count FROM users');
+        $row = $statement->fetch();
+
+        return (int) $row['count'];
+    }
+
     /**
      * Strips the password hash and maps to camelCase before this ever
      * reaches the frontend.
@@ -99,6 +132,7 @@ final class User
             'age' => (int) $user['age'],
             'districtId' => (int) $user['district_id'],
             'admin' => (bool) $user['admin'],
+            'banned' => (bool) $user['banned'],
             'email' => $user['email'],
         ];
     }

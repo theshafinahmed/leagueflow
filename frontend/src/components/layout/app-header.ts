@@ -37,7 +37,9 @@ export function createAppHeader(user: User): HTMLElement {
   nav.setAttribute("aria-label", "Main");
   nav.className = "flex items-center gap-5";
 
-  NAV_LINKS.forEach((link) => {
+  const navLinks = user.admin ? [...NAV_LINKS, { label: "Admin", href: "/admin" }] : NAV_LINKS;
+
+  navLinks.forEach((link) => {
     const anchor = document.createElement("a");
     anchor.href = link.href;
     anchor.dataset.link = "";

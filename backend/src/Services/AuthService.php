@@ -92,6 +92,10 @@ final class AuthService
             throw new ValidationException(['email' => 'Incorrect email or password.']);
         }
 
+        if ((bool) $user['banned']) {
+            throw new ValidationException(['email' => 'This account has been suspended.']);
+        }
+
         $_SESSION['user_id'] = (int) $user['id'];
 
         return User::toPublic($user);
@@ -113,6 +117,18 @@ final class AuthService
 
         $user = User::findById((int) $userId);
 
-        return $user !== null ? User::toPublic($user) : null;
+        if ($user === null) {
+            return null;
+        }
+
+        // Handles a user being banned while their session is still active —
+        // they're signed out the next time anything checks who's logged in.
+        if ((bool) $user['banned']) {
+            $this->logout();
+
+            return null;
+        }
+
+        return User::toPublic($user);
     }
 }

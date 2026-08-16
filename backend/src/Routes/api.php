@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Controllers\AdminController;
 use App\Controllers\AuthController;
 use App\Controllers\AwardController;
 use App\Controllers\DistrictController;
@@ -65,5 +66,13 @@ $router->patch('/api/tournaments/:id/awards', [AwardController::class, 'update']
 $router->get('/api/notifications', [NotificationController::class, 'index']);
 $router->post('/api/notifications/read-all', [NotificationController::class, 'markAllRead']);
 $router->post('/api/notifications/:id/read', [NotificationController::class, 'markRead']);
+
+$router->get('/api/admin/stats', [AdminController::class, 'stats']);
+$router->get('/api/admin/users', [AdminController::class, 'users']);
+$router->patch('/api/admin/users/:id/ban', [AdminController::class, 'banUser']);
+$router->delete('/api/admin/users/:id', [AdminController::class, 'deleteUser']);
+$router->get('/api/admin/tournaments', [AdminController::class, 'tournaments']);
+$router->patch('/api/admin/tournaments/:id/ban', [AdminController::class, 'banTournament']);
+$router->delete('/api/admin/tournaments/:id', [AdminController::class, 'deleteTournament']);
 
 return $router;

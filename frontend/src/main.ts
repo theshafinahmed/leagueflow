@@ -8,6 +8,7 @@ import { renderBrowseTournamentsPage } from "@/pages/tournaments/browse";
 import { renderCreateTournamentPage } from "@/pages/tournaments/create";
 import { renderTournamentDetailPage } from "@/pages/tournaments/detail";
 import { renderTeamDetailPage } from "@/pages/teams/detail";
+import { renderAdminDashboardPage } from "@/pages/admin/dashboard";
 import { renderNotFoundPage } from "@/pages/not-found";
 import { getSession } from "@/state/session";
 import type { User } from "@/types/user";
@@ -43,6 +44,18 @@ function authOnly(render: (user: User, params: RouteParams) => HTMLElement | Pro
   };
 }
 
+/** Non-admins get bounced home, same treatment as being logged out of an authOnly page. */
+function adminOnly(render: (user: User, params: RouteParams) => HTMLElement | Promise<HTMLElement>) {
+  return authOnly((user, params) => {
+    if (!user.admin) {
+      navigate("/");
+      return document.createElement("div");
+    }
+
+    return render(user, params);
+  });
+}
+
 const routes: RouteDefinition[] = [
   { path: "/", render: renderHome },
   { path: "/login", render: () => guestOnly(renderLoginPage) },
@@ -51,6 +64,7 @@ const routes: RouteDefinition[] = [
   { path: "/tournaments/new", render: authOnly((user) => renderCreateTournamentPage(user)) },
   { path: "/tournaments/:id", render: authOnly((user, params) => renderTournamentDetailPage(user, params.id ?? "")) },
   { path: "/teams/:id", render: authOnly((user, params) => renderTeamDetailPage(user, params.id ?? "")) },
+  { path: "/admin", render: adminOnly((user) => renderAdminDashboardPage(user)) },
   { path: "/404", render: renderNotFoundPage },
 ];
 
