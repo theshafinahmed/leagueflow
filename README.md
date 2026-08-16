@@ -1,316 +1,141 @@
-# What is LeagueFlow?
+# LeagueFlow
 
-**LeagueFlow** is a web application that helps organizers manage football tournaments from start to finish. It provides all the essential tools required to organize, manage, and track an entire tournament without relying on multiple applications.
+LeagueFlow is a web application for organizing and running football tournaments — creating tournaments, managing join requests and rosters, building teams, scheduling fixtures, recording results, tracking standings, and handing out end-of-tournament awards — all from one place.
 
-From creating tournaments and managing teams to scheduling matches, recording results, tracking player statistics, and engaging the community, LeagueFlow centralizes every aspect of tournament management in one place.
-
-The goal is to make tournament management simple, organized, and enjoyable for organizers, players, coaches, and fans alike.
+Built as a database management systems course project (CSE311, NSU) with a deliberately minimal stack: vanilla TypeScript on the frontend, plain PHP on the backend, no frameworks on either side.
 
 ---
 
-# Features
+## Tech Stack
 
-## User Types
+| Layer    | Technology                                   |
+| -------- | --------------------------------------------- |
+| Frontend | HTML, TypeScript (strict, no framework), Tailwind CSS, GSAP |
+| Backend  | PHP (no framework, no Composer dependencies)  |
+| Database | MySQL / MariaDB                               |
 
-LeagueFlow has two levels of user roles.
-
-- Global Roles
-- Tournament Roles
-
-### Global Roles
-
-These roles apply throughout the application.
-
-- **Admin** - Has complete control over the platform.
-- **User** - Any registered user.
-
-### Tournament Roles
-
-A user can have different roles in different tournaments.
-
-- Organizer
-- Coach
-- Player
-- Viewer
-
-For example, the same user can be:
-
-- Organizer in Tournament A
-- Coach in Tournament B
-- Player in Tournament C
-- Viewer in Tournament D
+The frontend is a single-page app with a small hand-written client-side router. The backend follows a Model → Service → Controller layering with a minimal PSR-4-style autoloader and a hand-written route table — no framework overhead, just enough structure to stay maintainable.
 
 ---
 
-## User Authentication
+## Features
 
-- Create an account.
-- Secure login and logout.
-- Edit personal profile.
-- Change password.
+### Authentication
+Sign up, log in, log out. Sessions are cookie-based on the backend.
 
----
+### Home Dashboard
+A personalized landing page showing upcoming matches, recent results, and a random motivational football quote on every visit.
 
-## Dashboard
+### Tournaments
+- Browse and search public tournaments, with district filtering.
+- Create a tournament (the creator automatically becomes its Organizer).
+- View full tournament details.
 
-Every user has a personalized dashboard displaying:
+### Join Requests & Members
+- Users send join requests to a tournament; Organizers accept or reject them.
+- Members can cancel a pending request or leave a tournament.
+- Organizers can assign tournament roles (Organizer, Coach, Player, Viewer), promote another member to Organizer, and remove members.
 
-- Tournament overview
-- Upcoming matches
-- Recent match results
-- Latest tournament announcements
-- Random motivational football quote on every visit
+### Teams
+- Organizers create, rename, and delete teams, and assign or remove a coach.
+- Coaches add or remove players on their assigned team, drawing from the tournament's roster.
 
----
+### Fixtures & Match Scores
+- Organizers schedule matches (venue, date, time, opposing teams).
+- Recording or editing a result updates the two teams' win/draw/loss record and score automatically — including correctly reversing an old result before applying a new one, so edits never double-count.
 
-## Tournament Management
+### Standings
+Live-computed team rankings per tournament — points, wins/draws/losses, goal difference, and goals scored — with standard football tie-break ordering.
 
-Registered users can:
+### Awards
+Organizers can name a champion, runner-up, Golden Boot winner, and Golden Gloves winner for a finished tournament.
 
-- Create tournaments.
-- Become the Organizer automatically after creating a tournament.
-- Edit tournament information.
-- Delete tournaments.
-- Invite additional organizers.
+### Notifications
+Users are notified when their role changes, when a join request is accepted or rejected, and other tournament-membership events. A bell icon in the header shows the unread count.
 
-Each tournament stores information such as:
-
-- Tournament name
-- Description
-- Logo
-- Location
-- Start date
-- End date
-- Tournament status (Upcoming, Ongoing, Finished)
-
----
-
-## Tournament Membership
-
-Users can:
-
-- Browse public tournaments.
-- Search tournaments.
-- Send join requests.
-- Cancel pending requests.
-- Leave a tournament.
-
-Organizers can:
-
-- Accept or reject join requests.
-- Remove members.
-- Assign tournament roles.
-- Promote members to Organizer.
+### Admin Panel
+Platform admins (flagged per-account) get a dedicated `/admin` page with:
+- Platform-wide stats (users, tournaments, teams, matches, completed matches).
+- A user list with ban/unban and delete actions.
+- A tournament list with ban/unban and delete actions — banned tournaments disappear from public Browse but stay reachable by direct link.
+- Banned users are rejected at login and signed out automatically if banned while their session is still active.
 
 ---
 
-## Team Management
+## User Roles
 
-Organizers can:
+**Global roles** — apply across the whole platform:
+- **Admin** — full platform control (see Admin Panel above).
+- **User** — any registered account.
 
-- Create teams.
-- Edit team information.
-- Delete teams.
-- Assign coaches.
-- Remove coaches.
-
-Coaches can:
-
-- Add tournament players to their team.
-- Remove players from their team.
-- Manage only their assigned team.
-
-Players can:
-
-- Join a team.
-- Leave their current team.
-- Switch teams within the tournament (subject to organizer or coach approval).
-
-Each team stores:
-
-- Team name
-- Coach
-- Players
+**Tournament roles** — scoped to a single tournament, so the same person can hold a different role in each one:
+- **Organizer** — manages the tournament: members, roles, teams, fixtures, results, awards.
+- **Coach** — manages their assigned team's roster.
+- **Player** — participates; can join/leave teams.
+- **Viewer** — read-only access to tournament details, teams, fixtures, and standings.
 
 ---
 
-## Match Management
+## Project Structure
 
-Organizers can:
+```
+backend/
+  bootstrap/        Autoloader
+  database/
+    migrations/      Schema, applied in order
+    seeds/            Reference data (districts, quotes, tournament roles)
+  public/            HTTP entry point (index.php)
+  src/
+    Config/          Env loading, DB connection
+    Controllers/      Thin HTTP layer — parses input, calls a Service, returns JSON
+    Core/             Request/Response/Router, RequireAuth, typed exceptions
+    Models/           Raw PDO queries, one class per table/entity
+    Routes/           Central route table
+    Services/         Validation and business rules
+    Utils/            Shared helpers (e.g. the Validator)
 
-- Create fixtures.
-- Record scores.
-- Edit match results.
-
-Each match contains:
-
-- Home team
-- Away team
-- Match date
-- Final score
-- Match status
-
----
-
-## Tournament Statistics
-
-### Team Statistics
-
-- Matches Played
-- Wins
-- Draws
-- Losses
-- Goals Scored
-- Goals Conceded
-- Goal Difference
-- Points
-- Position
-
-### Player Statistics
-
-- Matches Played
-- Goals
-- Assists
-- Yellow Cards
-- Red Cards
+frontend/
+  src/
+    components/       Reusable UI (ui/) and layout (layout/) building blocks
+    design/            /design — a live showcase of every UI component and design token
+    pages/             One folder per feature area
+    router/            Client-side SPA router
+    services/          Typed fetch wrappers, one per API resource
+    state/             Client-side session state
+    styles/            Design tokens and global CSS
+    types/             Shared TypeScript interfaces
+    utils/             Formatting, animation, and other small helpers
+```
 
 ---
 
-## Achievement System
+## Getting Started
 
-Players can unlock achievement badges based on their performance.
+**Prerequisites:** PHP 8.1+, MySQL/MariaDB, Node.js 18+.
 
-Examples include:
+**1. Database**
+```bash
+mysql -u root -e "CREATE DATABASE leagueflow"
+mysql -u root leagueflow < backend/database/migrations/001_init_tables.sql
+mysql -u root leagueflow < backend/database/migrations/002_add_banned_columns.sql
+mysql -u root leagueflow < backend/database/seeds/001_districts.sql
+mysql -u root leagueflow < backend/database/seeds/002_quotes.sql
+mysql -u root leagueflow < backend/database/seeds/003_roles.sql
+```
 
-- Hat Trick Hero
-- Goal Machine
-- Playmaker
-- Iron Wall
-- Champion
-- Goat
-- Fair Play
-- Top Scorer
+**2. Backend**
+```bash
+cp backend/.env.example backend/.env   # fill in your DB credentials
+php -S localhost:8010 -t backend/public
+```
 
-Achievements remain permanently attached to the player's profile.
+**3. Frontend**
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
----
+The dev server proxies `/api` requests to `http://localhost:8010` — see `frontend/vite.config.ts` if you need to run the backend on a different port.
 
-## XP & Leveling System
-
-Players earn Experience Points (XP) by participating in tournaments.
-
-XP can be earned through:
-
-- Playing matches
-- Scoring goals
-- Assisting goals
-- Winning matches
-- Winning tournaments
-- Unlocking achievements
-
-As XP increases, players level up and display their level on their profile.
-
-This system is designed to encourage active participation and make tournaments more engaging.
-
----
-
-## Football Quotes
-
-The application displays a random motivational football quote on the dashboard whenever a user logs in or refreshes the page.
-
-Example:
-
-> "Success is no accident. It is hard work, perseverance, learning, sacrifice, and love of what you are doing."
->
-
----
-
-## Notifications
-
-Users receive notifications when:
-
-- A join request is accepted or rejected.
-- They are assigned a new role.
-- They are added to a team.
-- They are removed from a team.
-- A match is scheduled.
-- A match result is published.
-- A tournament announcement is posted.
-
----
-
-## Permissions
-
-### Admin
-
-- Manage all users.
-- Ban or delete users.
-- Manage all tournaments.
-- Ban or delete tournaments.
-- View platform statistics.
-
----
-
-### Organizer
-
-- Create, edit, and delete tournaments.
-- Accept or reject join requests.
-- Add or remove tournament members.
-- Assign tournament roles.
-- Promote another member to Organizer.
-- Create, edit, and delete teams.
-- Assign or remove coaches.
-- Schedule matches.
-- Record match results.
-- Update tournament statistics.
-- Publish tournament announcements.
-
----
-
-### Coach
-
-- Manage only their assigned team.
-- Add tournament players to their team.
-- Remove players from their team.
-- View team statistics.
-
----
-
-### Player
-
-- View tournament information.
-- Join or leave teams.
-- Leave tournaments.
-- View personal statistics.
-- Earn XP.
-- Unlock achievements.
-
----
-
-### Viewer
-
-- View tournament details.
-- View teams.
-- View fixtures.
-- View standings.
-- View match results.
-- View player statistics.
-- View team statistics.
-
----
-
-# Database Design (What Things to Store)
-
-*(To be documented.)*
-
----
-
-# Frontend Design (User Flow)
-
-*(To be documented.)*
-
----
-
-# Backend Design (Connection Between Frontend and Database)
-
-*(To be documented.)*
+**Design system:** visit `/design` to see every component and design token in one place.

@@ -2,6 +2,7 @@ import { createCard } from "@/components/ui/card";
 import { createAvatar } from "@/components/ui/avatar";
 import { createBadge } from "@/components/ui/badge";
 import { createStatCard } from "@/components/ui/stat-card";
+import { createTable, createTableHeaderRow, createTableCell } from "@/components/ui/table";
 import { createSection } from "../section-shell";
 
 function createTeamCardExample(): HTMLDivElement {
@@ -37,15 +38,40 @@ function createStatCardExamples(): HTMLDivElement {
   return grid;
 }
 
+function createTableExample(): HTMLDivElement {
+  const headerRow = createTableHeaderRow([
+    { label: "Team" },
+    { label: "Played", align: "center" },
+    { label: "Points", align: "center" },
+  ]);
+
+  const rows = [
+    ["Riverside FC", "6", "14"],
+    ["Northgate United", "6", "11"],
+  ].map(([team, played, points]) => {
+    const row = document.createElement("tr");
+    row.append(
+      createTableCell(team ?? ""),
+      createTableCell(played ?? "", "center"),
+      createTableCell(points ?? "", "center"),
+    );
+    return row;
+  });
+
+  const card = createCard({ padded: false });
+  card.append(createTable(headerRow, rows));
+  return card;
+}
+
 export function createCardSection(): HTMLElement {
   const wrapper = document.createElement("div");
   wrapper.className = "flex flex-col gap-6";
-  wrapper.append(createTeamCardExample(), createStatCardExamples());
+  wrapper.append(createTeamCardExample(), createStatCardExamples(), createTableExample());
 
   return createSection(
     "cards",
     "Cards",
-    "One base Card — a white surface with an ink border and hard shadow — composed with other components to build team, stat, and fixture blocks.",
+    "One base Card — a white surface with an ink border and hard shadow — composed with other components to build team, stat, fixture, and table blocks.",
     wrapper,
   );
 }

@@ -1,5 +1,6 @@
 import { createTabs } from "@/components/ui/tabs";
 import { createModal } from "@/components/ui/modal";
+import { createConfirmModal } from "@/components/ui/confirm-modal";
 import { createInputField } from "@/components/ui/input";
 import { createSelectField } from "@/components/ui/select";
 import { createButton } from "@/components/ui/button";
@@ -46,15 +47,27 @@ function createModalExample(): HTMLDivElement {
   });
 }
 
+function createConfirmModalExample(): HTMLDivElement {
+  return createConfirmModal({
+    triggerLabel: "Delete team",
+    triggerVariant: "danger",
+    title: "Delete this team?",
+    message: "This is a demo dialog — no data is deleted. In the app, this pattern replaces window.confirm() everywhere a destructive action needs a second step.",
+    onConfirm: async () => {
+      // Demo only — resolves immediately instead of calling the API.
+    },
+  });
+}
+
 export function createOverlaySection(): HTMLElement {
   const wrapper = document.createElement("div");
   wrapper.className = "flex flex-col gap-8";
-  wrapper.append(createTabsExample(), createModalExample());
+  wrapper.append(createTabsExample(), createModalExample(), createConfirmModalExample());
 
   return createSection(
     "overlays",
     "Overlays",
-    "Tabs for switching views without navigation, and a dialog for short create/edit flows — closes on Escape, backdrop click, or the close button.",
+    "Tabs for switching views without navigation, a dialog for short create/edit flows, and a confirm dialog for destructive actions — all close on Escape, backdrop click, or the close button.",
     wrapper,
   );
 }
