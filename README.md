@@ -123,6 +123,12 @@ mysql -u root leagueflow < backend/database/seeds/002_quotes.sql
 mysql -u root leagueflow < backend/database/seeds/003_roles.sql
 ```
 
+**For a demo on another machine**, skip the steps above and run [`backend/database/leagueflow_demo.sql`](backend/database/leagueflow_demo.sql) instead — one file that creates the database, every table, and a large realistic dataset (56 users, 6 tournaments, 24 teams, full rosters, fixtures, standings, awards, notifications) in a single pass:
+```bash
+mysql -u root < backend/database/leagueflow_demo.sql
+```
+Every demo account's password is `password`; email is `[first_name]@gmail.com` (e.g. `rahim@gmail.com`); `admin@gmail.com` has platform admin access. The file is safe to re-run any time — it wipes and reloads the same demo dataset instead of erroring or duplicating rows.
+
 **2. Backend**
 ```bash
 cp backend/.env.example backend/.env   # fill in your DB credentials
