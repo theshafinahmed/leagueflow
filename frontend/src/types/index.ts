@@ -10,3 +10,4 @@ export * from "./member";
 export * from "./team";
 export * from "./fixture";
 export * from "./standing";
+export * from "./award";

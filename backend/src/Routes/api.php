@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Controllers\AuthController;
+use App\Controllers\AwardController;
 use App\Controllers\DistrictController;
 use App\Controllers\FixtureController;
 use App\Controllers\JoinRequestController;
@@ -56,5 +57,8 @@ $router->post('/api/tournaments/:id/fixtures', [FixtureController::class, 'store
 $router->patch('/api/fixtures/:id', [FixtureController::class, 'update']);
 $router->patch('/api/fixtures/:id/result', [FixtureController::class, 'updateResult']);
 $router->delete('/api/fixtures/:id', [FixtureController::class, 'destroy']);
+
+$router->get('/api/tournaments/:id/awards', [AwardController::class, 'show']);
+$router->patch('/api/tournaments/:id/awards', [AwardController::class, 'update']);
 
 return $router;
