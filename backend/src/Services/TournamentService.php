@@ -10,7 +10,6 @@ use App\Models\Member;
 use App\Models\Role;
 use App\Models\Tournament;
 use App\Utils\Validator;
-use DateTimeImmutable;
 
 final class TournamentService
 {
@@ -26,7 +25,7 @@ final class TournamentService
             ->check($name !== '', 'name', 'Tournament name is required.')
             ->check(mb_strlen($name) <= self::MAX_NAME_LENGTH, 'name', 'Tournament name is too long.')
             ->check(is_numeric($data['districtId'] ?? null), 'districtId', 'Select a district.')
-            ->check(self::isValidDate($data['startDate'] ?? null), 'startDate', 'Enter a valid start date.');
+            ->check(Validator::isValidDate($data['startDate'] ?? null), 'startDate', 'Enter a valid start date.');
 
         if (!$validator->passes()) {
             throw new ValidationException($validator->errors());
@@ -75,16 +74,5 @@ final class TournamentService
             : null;
 
         return $public;
-    }
-
-    private static function isValidDate(mixed $value): bool
-    {
-        if (!is_string($value) || $value === '') {
-            return false;
-        }
-
-        $date = DateTimeImmutable::createFromFormat('Y-m-d', $value);
-
-        return $date !== false && $date->format('Y-m-d') === $value;
     }
 }

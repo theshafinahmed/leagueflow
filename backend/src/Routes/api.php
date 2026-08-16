@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\DistrictController;
+use App\Controllers\FixtureController;
 use App\Controllers\JoinRequestController;
 use App\Controllers\MemberController;
 use App\Controllers\PlayerController;
@@ -48,5 +49,11 @@ $router->patch('/api/teams/:id', [TeamController::class, 'update']);
 $router->delete('/api/teams/:id', [TeamController::class, 'destroy']);
 $router->post('/api/teams/:id/players', [PlayerController::class, 'store']);
 $router->delete('/api/players/:id', [PlayerController::class, 'destroy']);
+
+$router->get('/api/tournaments/:id/fixtures', [FixtureController::class, 'index']);
+$router->post('/api/tournaments/:id/fixtures', [FixtureController::class, 'store']);
+$router->patch('/api/fixtures/:id', [FixtureController::class, 'update']);
+$router->patch('/api/fixtures/:id/result', [FixtureController::class, 'updateResult']);
+$router->delete('/api/fixtures/:id', [FixtureController::class, 'destroy']);
 
 return $router;

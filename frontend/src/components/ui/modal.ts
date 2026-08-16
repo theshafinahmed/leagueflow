@@ -6,6 +6,8 @@ export interface ModalProps {
   title: string;
   description?: string;
   content?: HTMLElement;
+  /** Alternative to `content` for dialogs that need to close themselves (e.g. a Cancel button). */
+  renderContent?: (close: () => void) => HTMLElement;
   triggerLabel: string;
   triggerVariant?: ButtonVariant;
   triggerSize?: ButtonSize;
@@ -15,6 +17,7 @@ export function createModal({
   title,
   description,
   content,
+  renderContent,
   triggerLabel,
   triggerVariant = "primary",
   triggerSize = "md",
@@ -61,6 +64,7 @@ export function createModal({
   }
 
   if (content) dialog.append(content);
+  if (renderContent) dialog.append(renderContent(close));
 
   overlay.append(dialog);
   root.append(trigger, overlay);

@@ -56,6 +56,27 @@ final class Team
         $statement->execute(['id' => $id]);
     }
 
+    /**
+     * Adds (or, with negative deltas, subtracts) to a team's record — used
+     * by FixtureService to apply/revert a completed match's effect on
+     * standings without ever needing to know the team's current totals.
+     */
+    public static function adjustRecord(int $id, int $winDelta, int $loseDelta, int $drawDelta, float $scoreDelta): void
+    {
+        $statement = Database::connection()->prepare(
+            'UPDATE teams
+             SET win = win + :win, lose = lose + :lose, draw = draw + :draw, score = score + :score
+             WHERE id = :id'
+        );
+        $statement->execute([
+            'win' => $winDelta,
+            'lose' => $loseDelta,
+            'draw' => $drawDelta,
+            'score' => $scoreDelta,
+            'id' => $id,
+        ]);
+    }
+
     private static function baseSelect(): string
     {
         return "SELECT t.id, t.tournament_id, t.name, t.coach_id, t.win, t.lose, t.draw, t.score,

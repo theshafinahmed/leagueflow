@@ -8,6 +8,7 @@ export * from "./avatar";
 export * from "./alert";
 export * from "./tabs";
 export * from "./modal";
+export * from "./confirm-modal";
 export * from "./stat-card";
 export * from "./empty-state";
 export * from "./spinner";

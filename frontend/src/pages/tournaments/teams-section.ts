@@ -1,6 +1,7 @@
 import { createCard } from "@/components/ui/card";
 import { createButton } from "@/components/ui/button";
 import { createModal } from "@/components/ui/modal";
+import { createConfirmModal } from "@/components/ui/confirm-modal";
 import { createInputField } from "@/components/ui/input";
 import { createSelectField, type SelectOption } from "@/components/ui/select";
 import { createAlert } from "@/components/ui/alert";
@@ -95,21 +96,13 @@ function createTeamRow(team: Team, isOrganizer: boolean, coaches: SelectOption[]
       }),
     });
 
-    const deleteButton = createButton({
-      label: "Delete",
-      variant: "ghost",
-      size: "sm",
-      onClick: () => {
-        if (!window.confirm(`Delete ${team.name}? This removes its whole roster too.`)) return;
-        void (async () => {
-          deleteButton.disabled = true;
-          try {
-            await deleteTeam(team.id);
-            onChange();
-          } catch {
-            deleteButton.disabled = false;
-          }
-        })();
+    const deleteButton = createConfirmModal({
+      triggerLabel: "Delete",
+      title: "Delete Team",
+      message: `Delete ${team.name}? This removes its whole roster too.`,
+      onConfirm: async () => {
+        await deleteTeam(team.id);
+        onChange();
       },
     });
 

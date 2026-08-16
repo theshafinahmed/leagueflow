@@ -4,6 +4,7 @@ import { createInputField } from "@/components/ui/input";
 import { createSelectField, type SelectOption } from "@/components/ui/select";
 import { createAlert } from "@/components/ui/alert";
 import { createEmptyState } from "@/components/ui/empty-state";
+import { createConfirmModal } from "@/components/ui/confirm-modal";
 import { addPlayerToTeam, removePlayerFromTeam, fetchAvailablePlayers } from "@/services/teams";
 import { ApiError } from "@/services/api";
 import type { RosterPlayer } from "@/types/team";
@@ -28,21 +29,14 @@ function createRosterRow(player: RosterPlayer, canManage: boolean, onChange: () 
   row.append(info);
 
   if (canManage) {
-    const removeButton = createButton({
-      label: "Remove",
-      variant: "ghost",
-      size: "sm",
-      onClick: () => {
-        if (!window.confirm(`Remove ${player.name} from the roster?`)) return;
-        void (async () => {
-          removeButton.disabled = true;
-          try {
-            await removePlayerFromTeam(player.id);
-            onChange();
-          } catch {
-            removeButton.disabled = false;
-          }
-        })();
+    const removeButton = createConfirmModal({
+      triggerLabel: "Remove",
+      title: "Remove Player",
+      message: `Remove ${player.name} from the roster?`,
+      confirmLabel: "Remove",
+      onConfirm: async () => {
+        await removePlayerFromTeam(player.id);
+        onChange();
       },
     });
     row.append(removeButton);

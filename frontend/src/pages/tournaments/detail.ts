@@ -1,14 +1,14 @@
 import { createAppHeader } from "@/components/layout/app-header";
 import { createCard } from "@/components/ui/card";
 import { createBadge } from "@/components/ui/badge";
-import { createButton } from "@/components/ui/button";
 import { createEmptyState } from "@/components/ui/empty-state";
-import { createAlert } from "@/components/ui/alert";
+import { createConfirmModal } from "@/components/ui/confirm-modal";
 import { createIcon } from "@/components/icons/icon";
 import { fetchTournament } from "@/services/tournaments";
 import { fetchMembers, leaveTournament } from "@/services/members";
 import { fetchPendingJoinRequests } from "@/services/join-requests";
 import { fetchTeams } from "@/services/teams";
+import { fetchFixtures } from "@/services/fixtures";
 import { ApiError } from "@/services/api";
 import { formatDate } from "@/utils/format";
 import { STATUS_LABEL, STATUS_TONE } from "./status";
@@ -16,6 +16,7 @@ import { createMembersSection } from "./members-section";
 import { createJoinRequestsSection } from "./join-requests-section";
 import { createJoinPanel } from "./join-panel";
 import { createTeamsSection } from "./teams-section";
+import { createFixturesSection } from "./fixtures-section";
 import type { User } from "@/types/user";
 import type { Tournament } from "@/types/tournament";
 
@@ -67,31 +68,19 @@ function createOverviewCard(tournament: Tournament, onChange: () => void): HTMLD
     const footer = document.createElement("div");
     footer.className = "flex flex-wrap items-center justify-between gap-3";
 
-    const errorHost = document.createElement("div");
-
-    const leaveButton = createButton({
-      label: "Leave tournament",
-      variant: "ghost",
-      size: "sm",
-      onClick: () => {
-        if (!window.confirm("Leave this tournament?")) return;
-        void (async () => {
-          errorHost.replaceChildren();
-          leaveButton.disabled = true;
-          try {
-            await leaveTournament(tournament.id);
-            onChange();
-          } catch (error) {
-            const message = error instanceof ApiError ? error.message : "Couldn't leave this tournament.";
-            errorHost.append(createAlert({ tone: "danger", title: "Couldn't leave", description: message }));
-            leaveButton.disabled = false;
-          }
-        })();
+    const leaveButton = createConfirmModal({
+      triggerLabel: "Leave tournament",
+      title: "Leave Tournament",
+      message: "Leave this tournament?",
+      confirmLabel: "Leave",
+      onConfirm: async () => {
+        await leaveTournament(tournament.id);
+        onChange();
       },
     });
 
     footer.append(createBadge({ label: `You are the ${tournament.viewerRole}`, tone: "primary" }), leaveButton);
-    card.append(footer, errorHost);
+    card.append(footer);
   } else {
     const guestNote = document.createElement("p");
     guestNote.className = "text-xs text-muted";
@@ -100,10 +89,6 @@ function createOverviewCard(tournament: Tournament, onChange: () => void): HTMLD
   }
 
   return card;
-}
-
-function createFixturesPlaceholder(): HTMLDivElement {
-  return createEmptyState({ icon: "calendar", title: "Fixtures", description: "Match scheduling is coming soon." });
 }
 
 export async function renderTournamentDetailPage(user: User, idParam: string): Promise<HTMLElement> {
@@ -132,6 +117,7 @@ export async function renderTournamentDetailPage(user: User, idParam: string): P
       const tournament = await fetchTournament(id);
       const members = await fetchMembers(id);
       const teams = await fetchTeams(id);
+      const fixtures = await fetchFixtures(id);
       const isOrganizer = tournament.viewerRole === "Organizer";
       const pendingRequests = isOrganizer ? await fetchPendingJoinRequests(id) : [];
 
@@ -146,7 +132,7 @@ export async function renderTournamentDetailPage(user: User, idParam: string): P
 
       contentHost.append(createMembersSection(members, isOrganizer, user.id, () => void refresh()));
       contentHost.append(createTeamsSection(id, teams, members, isOrganizer, () => void refresh()));
-      contentHost.append(createFixturesPlaceholder());
+      contentHost.append(createFixturesSection(id, fixtures, teams, isOrganizer, () => void refresh()));
     } catch (error) {
       const message =
         error instanceof ApiError && error.status === 404

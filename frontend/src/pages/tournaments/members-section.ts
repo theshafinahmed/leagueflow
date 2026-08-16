@@ -1,8 +1,8 @@
 import { createCard } from "@/components/ui/card";
 import { createAvatar } from "@/components/ui/avatar";
 import { createBadge } from "@/components/ui/badge";
-import { createButton } from "@/components/ui/button";
 import { createSelectField } from "@/components/ui/select";
+import { createConfirmModal } from "@/components/ui/confirm-modal";
 import { updateMemberRole, removeMember } from "@/services/members";
 import type { Member } from "@/types/member";
 
@@ -53,21 +53,14 @@ function createMemberRow(member: Member, isOrganizer: boolean, viewerUserId: num
       })();
     });
 
-    const removeButton = createButton({
-      label: "Remove",
-      variant: "ghost",
-      size: "sm",
-      onClick: () => {
-        if (!window.confirm(`Remove ${member.name} from this tournament?`)) return;
-        void (async () => {
-          removeButton.disabled = true;
-          try {
-            await removeMember(member.id);
-            onChange();
-          } catch {
-            removeButton.disabled = false;
-          }
-        })();
+    const removeButton = createConfirmModal({
+      triggerLabel: "Remove",
+      title: "Remove Member",
+      message: `Remove ${member.name} from this tournament?`,
+      confirmLabel: "Remove",
+      onConfirm: async () => {
+        await removeMember(member.id);
+        onChange();
       },
     });
 

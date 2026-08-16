@@ -6,7 +6,7 @@ export interface InputFieldProps {
   label: string;
   name?: string;
   placeholder?: string;
-  type?: "text" | "email" | "password" | "number" | "search" | "date";
+  type?: "text" | "email" | "password" | "number" | "search" | "date" | "time";
   helpText?: string;
   error?: string;
   disabled?: boolean;
