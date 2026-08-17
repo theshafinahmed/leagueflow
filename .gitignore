@@ -8,6 +8,7 @@ backend/.env
 
 # Build output
 frontend/dist/
+IF/
 
 # Logs
 *.log

@@ -42,6 +42,15 @@ final class Env
 
     public static function get(string $key, ?string $default = null): ?string
     {
+        // Checked first because some shared hosts (InfinityFree included)
+        // sandbox putenv()/getenv() between pooled requests, silently
+        // making getenv() always miss even right after we just set it.
+        // $_ENV is a plain PHP array we control ourselves, so it isn't
+        // subject to that restriction.
+        if (array_key_exists($key, $_ENV)) {
+            return (string) $_ENV[$key];
+        }
+
         $value = getenv($key);
 
         return $value === false ? $default : $value;
