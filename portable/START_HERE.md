@@ -3,6 +3,10 @@
 This folder has everything needed to run the whole app — no internet
 connection, no Node.js, no `npm install` required. Just XAMPP.
 
+It's pre-configured to live at **`http://localhost/leagueflow/`** — a
+subfolder inside `htdocs`, not `htdocs` itself — so it won't touch or
+replace XAMPP's own default welcome page.
+
 ## What you need first
 
 XAMPP installed (any recent version, with Apache + MySQL). That's it.
@@ -10,19 +14,15 @@ Download from https://www.apachefriends.org if the new PC doesn't have it.
 
 ## Steps
 
-**1. Copy everything inside this folder into XAMPP's `htdocs`**
+**1. Copy this whole folder into XAMPP's `htdocs`, and name it `leagueflow`**
 
-Copy every file and folder *inside* `portable/` (not the `portable` folder
-itself) directly into XAMPP's `htdocs` directory — usually
-`C:\xampp\htdocs`. So you should end up with `C:\xampp\htdocs\index.html`,
-`C:\xampp\htdocs\api\index.php`, and so on.
+Copy the entire `portable` folder (not just what's inside it) into XAMPP's
+`htdocs` directory — usually `C:\xampp\htdocs` — and rename it to
+`leagueflow`. You should end up with `C:\xampp\htdocs\leagueflow\index.html`,
+`C:\xampp\htdocs\leagueflow\api\index.php`, and so on.
 
-This app is built to live at the server's root address
-(`http://localhost/`), the same way it runs everywhere else in this
-project — so it needs to sit directly in `htdocs`, not in a subfolder.
-If `htdocs` already has XAMPP's default welcome page in it, it's fine to
-let this app's `index.html` overwrite it (back it up first if you want to
-keep it — it's not needed for anything, just XAMPP's own splash page).
+(If you'd rather use a different folder name, see "Using a different folder
+name" below first — it needs one extra step.)
 
 **2. Start Apache and MySQL**
 
@@ -41,8 +41,8 @@ separately first.
 
 **4. Visit the site**
 
-Go to `http://localhost/` in your browser. You should see the LeagueFlow
-landing page.
+Go to **`http://localhost/leagueflow/`** in your browser (the trailing
+slash matters). You should see the LeagueFlow landing page.
 
 Log in with:
 - **Email:** `admin@gmail.com`
@@ -50,6 +50,21 @@ Log in with:
 
 (Every demo account uses the password `password`; email is
 `[first_name]@gmail.com` — e.g. `rahim@gmail.com`.)
+
+## Using a different folder name
+
+If you don't want to call it `leagueflow`, you can rename the folder to
+anything — but two files need to know the new name, since it can't be
+detected automatically:
+
+1. Open `api/.env` in a text editor and change every `/leagueflow` to
+   `/your-folder-name`.
+2. The page's own JavaScript/CSS files (`index.html`, `design.html`,
+   `assets/`) have `/leagueflow/` baked into them and can't be edited by
+   hand — ask whoever built this bundle to rebuild it with the new folder
+   name (it's a one-line config change on their end).
+
+Sticking with `leagueflow` avoids all of this.
 
 ## Already have a `leagueflow` database on this PC?
 
@@ -60,9 +75,9 @@ development).
 
 ## If something doesn't work
 
-- **Blank page, or CSS/styling missing** — the files likely ended up one
-  folder too deep (e.g. `htdocs/portable/index.html` instead of
-  `htdocs/index.html`). Move them up a level.
+- **Blank page, or CSS/styling missing** — you're probably visiting
+  `http://localhost/` instead of `http://localhost/leagueflow/`, or the
+  folder isn't named `leagueflow` (see above).
 - **"Database connection failed"** — MySQL isn't running in the XAMPP
   Control Panel, or the import in step 3 didn't finish. Re-open phpMyAdmin
   and check that a `leagueflow_portable` database exists with tables
@@ -79,11 +94,11 @@ development).
 
 ```
 portable/
-  index.html, design.html, assets/    ← the built website
+  index.html, design.html, assets/    ← the built website (already configured for /leagueflow/)
   api/
     index.php     ← the whole backend, entered through this one file
     .htaccess       ← routes API requests, blocks direct access to .env/app/
-    .env             ← already filled in with XAMPP's standard defaults
+    .env             ← already filled in with XAMPP's standard defaults + /leagueflow
     app/              ← backend PHP source code (not directly web-accessible)
   database/
     leagueflow_demo.sql  ← full schema + demo data — import this via phpMyAdmin

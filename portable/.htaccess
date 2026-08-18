@@ -6,9 +6,11 @@ DirectoryIndex index.html
 
 RewriteEngine On
 
-# Leave API requests alone — they're handled by api/.htaccess.
-RewriteCond %{REQUEST_URI} ^/api/ [NC]
-RewriteRule ^ - [L]
+# Leave API requests alone — they're handled by api/.htaccess. Written as a
+# RewriteRule (not a %{REQUEST_URI} check) so it matches "api/..." relative
+# to wherever this .htaccess lives — this works whether the app sits at the
+# server root or in a subfolder like htdocs/leagueflow/, with no editing.
+RewriteRule ^api/ - [L]
 
 # /design as a clean URL.
 RewriteRule ^design/?$ design.html [L]

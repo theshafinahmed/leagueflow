@@ -21,6 +21,11 @@ function cleanUrls(): Plugin {
 }
 
 export default defineConfig({
+  // "/" for a normal root deployment (dev, InfinityFree). Set the
+  // VITE_BASE_PATH env var at build time (e.g. "/leagueflow/") when this
+  // build will be copied into a subfolder instead — see src/utils/base-path.ts
+  // for how the router/API layer picks the same value up.
+  base: process.env.VITE_BASE_PATH || "/",
   plugins: [cleanUrls()],
   resolve: {
     alias: {

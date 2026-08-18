@@ -7,7 +7,15 @@
  *
  * Paths support `:param` segments (e.g. "/tournaments/:id"), mirroring the
  * backend's Router for the same mental model on both sides.
+ *
+ * Every path in this file — route definitions, `navigate()` calls, anchor
+ * `href`s — is written "app-relative" (as if the app lived at the domain
+ * root). withBasePath()/stripBasePath() translate to/from the real browser
+ * URL, so the same app-relative code works whether the app is deployed at
+ * the root or in a subfolder (see utils/base-path.ts).
  */
+import { withBasePath, stripBasePath } from "@/utils/base-path";
+
 export type RouteParams = Record<string, string>;
 export type RouteRender = (params: RouteParams) => HTMLElement | Promise<HTMLElement>;
 
@@ -64,9 +72,11 @@ async function renderRoute(path: string): Promise<void> {
   window.scrollTo({ top: 0 });
 }
 
+/** `path` is app-relative (e.g. "/tournaments"), same as a route definition. */
 export function navigate(path: string): void {
-  if (window.location.pathname !== path) {
-    window.history.pushState({}, "", path);
+  const fullPath = withBasePath(path);
+  if (window.location.pathname !== fullPath) {
+    window.history.pushState({}, "", fullPath);
   }
   void renderRoute(path);
 }
@@ -75,11 +85,15 @@ function handleLinkClick(event: MouseEvent): void {
   const target = (event.target as HTMLElement | null)?.closest("a[data-link]");
   if (!(target instanceof HTMLAnchorElement)) return;
 
-  const url = new URL(target.href);
-  if (url.origin !== window.location.origin) return;
+  // The raw attribute, not `target.href` — anchors are written app-relative
+  // ("/tournaments"), and a leading "/" would otherwise have the browser
+  // resolve it against the domain root, skipping any subfolder this app is
+  // actually deployed in.
+  const href = target.getAttribute("href");
+  if (href === null || !href.startsWith("/")) return;
 
   event.preventDefault();
-  navigate(url.pathname);
+  navigate(href);
 }
 
 export function initRouter(definitions: RouteDefinition[], root: HTMLElement): void {
@@ -87,7 +101,7 @@ export function initRouter(definitions: RouteDefinition[], root: HTMLElement): v
   rootEl = root;
 
   document.addEventListener("click", handleLinkClick);
-  window.addEventListener("popstate", () => void renderRoute(window.location.pathname));
+  window.addEventListener("popstate", () => void renderRoute(stripBasePath(window.location.pathname)));
 
-  void renderRoute(window.location.pathname);
+  void renderRoute(stripBasePath(window.location.pathname));
 }

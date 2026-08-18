@@ -2,8 +2,9 @@
  * Thin fetch wrapper all feature services should build on, so request
  * setup (base URL, headers, error handling) lives in exactly one place.
  */
+import { withBasePath } from "@/utils/base-path";
 
-const API_BASE_URL = "/api";
+const API_BASE_URL = withBasePath("/api");
 
 /** Field-level messages, e.g. `{ email: "Enter a valid email address." }`. */
 export type FieldErrors = Record<string, string>;

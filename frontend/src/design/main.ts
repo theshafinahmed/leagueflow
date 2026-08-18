@@ -10,6 +10,7 @@ import { createOverlaySection } from "./sections/overlays";
 import { createIconSection } from "./sections/icon-set";
 import { createMotionSection } from "./sections/motion";
 import { staggerReveal } from "@/utils/animations";
+import { withBasePath } from "@/utils/base-path";
 
 interface NavItem {
   id: string;
@@ -39,8 +40,10 @@ function createHeader(): HTMLElement {
   const top = document.createElement("div");
   top.className = "flex items-center justify-between";
 
+  // Not a data-link anchor — design.html is a separate page from the SPA,
+  // so this is a real page load, not a router navigation.
   const brand = document.createElement("a");
-  brand.href = "/";
+  brand.href = withBasePath("/");
   brand.className = "text-lg font-extrabold uppercase tracking-tight text-ink";
   brand.textContent = "LeagueFlow";
 

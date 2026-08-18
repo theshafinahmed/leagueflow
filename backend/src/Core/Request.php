@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Config\Env;
+
 /**
  * Thin wrapper around the incoming HTTP request.
  */
@@ -25,11 +27,27 @@ final class Request
         return $_SERVER['REQUEST_METHOD'] ?? 'GET';
     }
 
+    /**
+     * Every route in Routes/api.php is written as if the app lived at the
+     * domain root ("/api/districts"). When it's instead copied into a
+     * subfolder (e.g. XAMPP's htdocs/leagueflow/), REQUEST_URI includes
+     * that subfolder too ("/leagueflow/api/districts") — APP_BASE_PATH in
+     * .env (empty by default) tells this method what prefix to strip back
+     * off before route matching happens, so the routes never need to know
+     * where the app actually lives.
+     */
     public function path(): string
     {
         $uri = $_SERVER['REQUEST_URI'] ?? '/';
+        $path = rtrim((string) parse_url($uri, PHP_URL_PATH), '/') ?: '/';
 
-        return rtrim((string) parse_url($uri, PHP_URL_PATH), '/') ?: '/';
+        $basePath = rtrim((string) Env::get('APP_BASE_PATH', ''), '/');
+        if ($basePath !== '' && str_starts_with($path, $basePath)) {
+            $path = substr($path, strlen($basePath));
+            $path = $path === '' ? '/' : $path;
+        }
+
+        return $path;
     }
 
     /** @return array<string, mixed> */
