@@ -1,0 +1,10 @@
+# This folder holds PHP source that must never be reachable directly over
+# HTTP — only api/index.php should load it, via PHP's own require/autoload
+# (which this rule doesn't affect at all, since it only blocks web requests).
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

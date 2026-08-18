@@ -1,0 +1,22 @@
+# Make sure this app's index.html wins even if XAMPP's own default
+# index.php is still sitting in this folder (Apache checks for index.php
+# before index.html by default, which would otherwise show XAMPP's splash
+# page instead of the app).
+DirectoryIndex index.html
+
+RewriteEngine On
+
+# Leave API requests alone — they're handled by api/.htaccess.
+RewriteCond %{REQUEST_URI} ^/api/ [NC]
+RewriteRule ^ - [L]
+
+# /design as a clean URL.
+RewriteRule ^design/?$ design.html [L]
+
+# Serve real files and folders (assets, design.html, etc.) as-is.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Everything else is a client-side route — hand it to the SPA shell.
+RewriteRule ^ index.html [L]
